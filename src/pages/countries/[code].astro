@@ -35,7 +35,7 @@ const StoryContent = story ? (await render(story)).Content : null;
     <CityIntro
       about={country.intro}
       heroImage={country.heroImage}
-      hotspots={country.hotspots ?? []}
+      hotspots={[]}
       heading={`About ${country.name} ${country.emoji}`}
     />
   )}
