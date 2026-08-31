@@ -72,8 +72,8 @@ h2 span{font-size:1.4rem}
 @media(max-width:640px){.meet{grid-template-columns:1fr;text-align:center}.meet .polaroid{width:180px}}
 
 /* home globe — sized relative to the viewport, not the .wrap column */
-.globe-heading{margin-bottom:-30px}
-.globe-heading h2{margin-bottom:4px}
+.globe-heading{margin-bottom:-60px}
+.globe-heading h2{margin-bottom:0}
 .globe-wrap{position:relative;width:85vw;max-width:1700px;margin:0 auto}
 #globe{width:100%;aspect-ratio:1;cursor:grab;z-index:0}
 #globe:active{cursor:grabbing}
