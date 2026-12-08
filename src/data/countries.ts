@@ -73,7 +73,7 @@ export const countries: Record<string, CountryInfo> = {
       "This is the one country on the map I don't need a boarding pass for. But \"local\" cuts both ways - half the point of this site is not skipping the streets in my own backyard just because I walk past them every day.",
       "Consider this the placeholder for every day trip and long weekend that doesn't feel big enough to plan around but is absolutely worth writing down.",
     ],
-    cities: ['Paris', 'Nice', 'Monaco', 'Nantes', 'Montpellier', 'Mont Saint-Michel', 'Strasbourg'],
+    cities: ['Paris', 'Nice', 'Monaco', 'Nantes', 'Angers', 'Lyon', 'Saint-Malo', 'Montpellier', 'Mont Saint-Michel', 'Strasbourg'],
     regions: ['French Riviera', 'Normandy', 'Brittany'],
     heroImage: '/Assets/France-Paris-Opera bastille.jpeg',
     hotspots: [
@@ -545,6 +545,9 @@ export const cityCoords: Record<string, [number, number]> = {
   Izmir: [38.4237, 27.1428],
   Ankara: [39.9334, 32.8597],
   Nairobi: [-1.2921, 36.8219],
+  Angers: [47.4784, -0.5632],
+  Lyon: [45.764, 4.8357],
+  'Saint-Malo': [48.6493, -2.0257],
   'Abu Dhabi': [24.4539, 54.3773],
   Monaco: [43.7384, 7.4246],
   London: [51.5072, -0.1276],
