@@ -2,7 +2,7 @@
 intro:
 - 'TODO: A short editorial introduction to Egypt in your words.'
 impression:
-- 'TODO: Did you go on the December 2026 Cairo & Alexandria trip yourself? If yes - your personal impression of Egypt.'
+- 'TODO: Your personal impression of Egypt after the trip with your mum.'
 whyGo:
 - 'TODO: What makes Egypt worth visiting, for you?'
 glance:
