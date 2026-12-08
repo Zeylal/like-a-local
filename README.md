@@ -6,6 +6,14 @@ Travel notes by Zeynep — non-touristy itineraries, local food spots, and maps 
 
 ```
 src/trips/milano-2026.md      → one markdown file per trip — all content lives in its frontmatter
+src/countries/ITA.md          → country content (at a glance, before you go, getting around, culture, my experience)
+src/destinations/ita/milan.md → destination guides → /countries/ITA/milan/
+src/places/ita/milan/*.md     → one file per place/restaurant/shop, reused across guides, itineraries and maps
+src/content/models.ts         → the content models (every field documented)
+src/components/atlas/         → place cards, callouts, at-a-glance tiles, itinerary days
+src/lib/drafts.ts             → TODO:/VERIFY: draft markers (red in dev, hidden when published)
+docs/                         → CONTENT-GUIDE, EDITORIAL-STYLE, TRIP-INTERVIEW (the questionnaire)
+templates/                    → copy-paste starting files for a country, destination and place
 src/pages/index.astro         → home page: hero title, 3D globe, trip cards
 src/pages/countries/[code].astro → country pages (about, illustrated map, trips carousel, good to know)
 src/pages/spin.astro          → "Where should you go next?" passport spin game
@@ -40,6 +48,10 @@ npm run preview   # preview the production build locally
 5. Done — it gets its own URL like `like-a-local.vercel.app`, completely independent from the portfolio project.
 
 Optional: in the Vercel project → Settings → Domains, you can later add a subdomain of your portfolio's domain, e.g. `travels.yourname.com`.
+
+## Adding a destination guide
+
+See **docs/CONTENT-GUIDE.md**: answer the questions in docs/TRIP-INTERVIEW.md, and Claude builds the guide from the templates. Red `TODO:`/`VERIFY:` markers show what's still missing while you run `npm run dev`.
 
 ## Adding a new trip
 

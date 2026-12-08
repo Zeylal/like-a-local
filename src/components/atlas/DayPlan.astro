@@ -1,0 +1,26 @@
+---
+import { getEntry } from 'astro:content';
+import T from './T.astro';
+interface Stop { time?: string; text: string; place?: { id: string } }
+interface Props { day: { title: string; note?: string; stops: Stop[] }; n: number }
+const { day, n } = Astro.props;
+const stops = await Promise.all(
+  day.stops.map(async (s) => ({ ...s, entry: s.place ? await getEntry('places', s.place.id) : undefined }))
+);
+---
+<div class="dayplan">
+  <p class="dayplan__n">Day {n}</p>
+  <h4 class="dayplan__title"><T v={day.title} /></h4>
+  {day.note && <T tag="p" class="dayplan__note" v={day.note} />}
+  <ol class="dayplan__stops">
+    {stops.map((s) => (
+      <li>
+        {s.time && <span class="dayplan__time">{s.time}</span>}
+        <span>
+          <T v={s.text} />
+          {s.entry && <a class="dayplan__place" href={`#${s.entry.id.split('/').pop()}`}>{s.entry.data.name} ↓</a>}
+        </span>
+      </li>
+    ))}
+  </ol>
+</div>

@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
+import { countryContent, destination, place } from './content/models';
 import { glob } from 'astro/loaders';
 
 // Each trip is one markdown file in src/trips/ — the filename becomes the
@@ -83,22 +84,34 @@ const trips = defineCollection({
         info: z.string(),
       })
     ),
+    // Atlas links: which destination guides this trip (journal) belongs to.
+    // Ids are "<country>/<slug>", e.g. "ita/milan" -> src/destinations/ita/milan.md
+    destinations: z.array(reference('destinations')).optional(),
+    travelledWith: z.string().optional(),
   }),
 });
 
-// A country page (src/pages/countries/[code].astro) can optionally have a
-// matching long-form story here — filename = country code (e.g. TUR.md) —
-// for a richer write-up than the short intro in src/data/countries.ts.
-// The markdown body is the essay; the frontmatter below only covers the
-// small "stats" block the page shows at the end.
+// Country content - src/countries/<CODE>.md (e.g. ITA.md). Everything is
+// optional: the page only shows what's filled in. The markdown body is the
+// long-form "My notes on <country>" essay. Field docs: src/content/models.ts
 const countryStories = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/countries' }),
-  schema: z.object({
-    tagline: z.string().optional(),
-    cityStats: z
-      .array(z.object({ name: z.string(), stats: z.string() }))
-      .optional(),
-  }),
+  schema: countryContent,
 });
 
-export const collections = { trips, countryStories };
+// Destination guides - src/destinations/<country>/<slug>.md
+// (a city, island, village, region or natural area). Body = optional diary text.
+const destinations = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/destinations' }),
+  schema: destination,
+});
+
+// Places & experiences - src/places/<country>/<destination>/<slug>.md
+// (attractions, museums, restaurants, cafés, boutiques, hotels, experiences).
+// One file per place, referenced from guides, itineraries and maps by id.
+const places = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/places' }),
+  schema: place,
+});
+
+export const collections = { trips, countryStories, destinations, places };

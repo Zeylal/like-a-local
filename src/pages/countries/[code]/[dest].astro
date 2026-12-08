@@ -1,0 +1,402 @@
+---
+// Destination guide: /countries/<CODE>/<slug>/  (from src/destinations/<code>/<slug>.md)
+// Sections A-J render only when they have content. Places come from
+// src/places/<code>/<slug>/*.md and are grouped by category.
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteNav from '../../../components/SiteNav.astro';
+import T from '../../../components/atlas/T.astro';
+import Glance from '../../../components/atlas/Glance.astro';
+import Callout from '../../../components/atlas/Callout.astro';
+import PlaceCard from '../../../components/atlas/PlaceCard.astro';
+import DayPlan from '../../../components/atlas/DayPlan.astro';
+import { countries } from '../../../data/countries';
+import { PLACE_CATEGORIES, EAT_CATEGORIES } from '../../../content/models';
+import { clean, drafts, SHOW_DRAFTS } from '../../../lib/drafts';
+
+export async function getStaticPaths() {
+  const all = await getCollection('destinations', (d) => d.data.status === 'published' || SHOW_DRAFTS);
+  return all.map((d) => ({
+    params: { code: d.data.country, dest: d.id.split('/').pop() },
+    props: { entry: d },
+  }));
+}
+
+const { entry } = Astro.props;
+const d = clean(entry.data)!;
+const country = countries[d.country];
+const { Content } = await render(entry);
+const hasDiary = (entry.body ?? '').trim().length > 0;
+
+const placeEntries = (await getCollection('places', (p) => p.data.destination.id === entry.id)).sort(
+  (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name)
+);
+const byId = Object.fromEntries(placeEntries.map((p) => [p.id, p]));
+const anchor = (id?: string) => (id ? `#${id.split('/').pop()}` : undefined);
+const nameOf = (ref?: { id: string }) => (ref ? byId[ref.id]?.data.name : undefined);
+
+const isEat = (c: string) => EAT_CATEGORIES.includes(c);
+const groups = (filter: (c: string) => boolean) =>
+  (Object.keys(PLACE_CATEGORIES) as (keyof typeof PLACE_CATEGORIES)[])
+    .filter((c) => filter(c) && c !== 'stay')
+    .map((c) => ({ c, title: PLACE_CATEGORIES[c], items: placeEntries.filter((p) => p.data.category === c) }))
+    .filter((g) => g.items.length);
+const seeGroups = groups((c) => !isEat(c));
+const eatGroups = groups(isEat);
+const stayPlaces = placeEntries.filter((p) => p.data.category === 'stay');
+const mustSee = placeEntries.filter((p) => p.data.labels?.includes('must-see'));
+
+const trips = (
+  await Promise.all((d.visits ?? []).filter((v) => v.trip).map((v) => getEntry('trips', v.trip!.id)))
+).filter(Boolean);
+
+const f = d.features;
+const book = d.bookAhead ?? [];
+const BOOK_LEVELS = [
+  ['required', 'Must book ahead', 'No booking, no entry.'],
+  ['recommended', 'Better to book', 'You might get in on the day, but don\'t count on it.'],
+  ['no-need', 'No need to plan', 'Just turn up.'],
+] as const;
+const WISH = { mistake: 'Mistake to avoid', trap: 'Tourist trap', surprise: 'Not what I expected', practical: 'Practical', 'next-time': 'Next time' };
+const VERDICT = { stayed: 'Where I stayed', recommended: 'Recommended', fine: 'Fine', avoid: "I'd avoid" };
+
+const mapPins = placeEntries
+  .filter((p) => p.data.coords)
+  .map((p) => ({ n: p.data.name, c: p.data.coords, a: anchor(p.id), t: p.data.status }));
+
+const draftList = SHOW_DRAFTS
+  ? [
+      ...drafts(entry.data).map((x) => ({ ...x, where: 'this guide' })),
+      ...placeEntries.flatMap((p) => drafts(p.data).map((x) => ({ ...x, where: p.data.name }))),
+    ]
+  : [];
+
+// itineraries flagged as draft are only shown while developing
+const itActual = d.itinerary?.actual && (!entry.data.itinerary?.actualDraft || SHOW_DRAFTS) ? d.itinerary.actual : undefined;
+const itRec = d.itinerary?.recommended && (!entry.data.itinerary?.recommendedDraft || SHOW_DRAFTS) ? d.itinerary.recommended : undefined;
+const nav = [
+  d.glance && ['glance', 'At a glance'],
+  seeGroups.length && ['see', 'See & do'],
+  (eatGroups.length || d.dishes) && ['eat', 'Eat & drink'],
+  (d.stay || stayPlaces.length) && ['stay', 'Stay'],
+  book.length && ['book', 'Book ahead'],
+  (itActual || itRec) && ['itinerary', 'Itinerary'],
+  (hasDiary || trips.length || f?.throughMyLens) && ['diary', 'Travel diary'],
+  (d.wishIKnew || f?.nobodyToldMe) && ['wish', 'Wish I knew'],
+  d.budget && ['budget', 'Budget'],
+].filter(Boolean) as [string, string][];
+const hero = d.hero ?? country?.heroImage;
+---
+<BaseLayout title={`${d.name}, ${country?.name ?? ''} - like a local`} bodyClass="trip country atlas">
+  <SiteNav />
+  <Fragment slot="head">
+    {mapPins.length > 0 && <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />}
+  </Fragment>
+  <div class="page">
+    <a class="back" href={`/countries/${d.country}/`}>‹ {country?.emoji} {country?.name}</a>
+
+    {entry.data.status === 'draft' && (
+      <p class="todo todo--banner"><b class="todo__tag">Draft</b> This guide is only visible locally. Set <code>status: published</code> when it's ready.</p>
+    )}
+    {draftList.length > 0 && (
+      <details class="draft-list">
+        <summary><b class="todo__tag">✎ {draftList.length} things still to fill in or check</b> (only you see this)</summary>
+        <ul>
+          {draftList.map((x) => (
+            <li><span class={x.kind === 'TODO' ? 'todo' : ''}>{x.kind === 'TODO' ? 'Needs info' : 'Verify'}</span> · <i>{x.where}</i> · {x.text}</li>
+          ))}
+        </ul>
+      </details>
+    )}
+
+    <!-- A. Introduction -->
+    <header class="dest-head">
+      <p class="dest-head__where">{[country?.name, d.region].filter(Boolean).join(' · ')} · {d.type}</p>
+      <h1 class="c-title dest-head__title">{d.name}</h1>
+      {d.subtitle && <T tag="p" class="dest-head__sub" v={d.subtitle} />}
+      {d.visits && (
+        <p class="dest-head__visits">
+          {d.visits.map((v) => (
+            <span>
+              📅 <T v={v.when} />{v.duration && <> · <T v={v.duration} /></>}{v.with && <> · with <T v={v.with} /></>}
+            </span>
+          ))}
+        </p>
+      )}
+    </header>
+    {hero && <img class="dest-hero" src={hero} alt={d.name} />}
+
+    {nav.length > 1 && (
+      <nav class="chips dest-nav" aria-label="On this page">
+        {nav.map(([id, label]) => <a class="chip" href={`#${id}`}>{label}</a>)}
+      </nav>
+    )}
+
+    {d.intro && (
+      <section class="c-section dest-intro">
+        {d.intro.map((p) => <T tag="p" v={p} />)}
+      </section>
+    )}
+    {f?.favouriteMoment && <Callout kind="moment"><T tag="p" v={f.favouriteMoment} /></Callout>}
+
+    <!-- B. At a glance -->
+    {d.glance && (
+      <section class="c-section" id="glance">
+        <h2 class="c-title">At a glance</h2>
+        <Glance items={[
+          ['Days I\'d give it', d.glance.days, '🗓'],
+          ['Daily budget', d.glance.dailyBudget, '💶'],
+          ['Best time to go', d.glance.bestTime, '☀️'],
+          ['Walkability', d.glance.walkability, '👟'],
+          ['Getting around', d.glance.transport, '🚆'],
+          ['Kind of place', d.glance.kind, '🏛'],
+          ["Who I'd send here", d.glance.recommendFor, '💌'],
+        ]} />
+      </section>
+    )}
+
+    <!-- C. What to see and do -->
+    {seeGroups.length > 0 && (
+      <section class="c-section" id="see">
+        <h2 class="c-title">What to see &amp; do</h2>
+        {mustSee.length > 0 && (
+          <p class="must-strip"><b>If you only have a day:</b> {mustSee.map((p, i) => <>{i > 0 && ' · '}<a href={anchor(p.id)}>{p.data.name}</a></>)}</p>
+        )}
+        {seeGroups.map((g) => (
+          <>
+            <h3 class="group-title">{g.title}</h3>
+            <div class="places">{g.items.map((p) => <PlaceCard place={p} />)}</div>
+            {g.c === 'shopping' && f?.broughtHome && (
+              <Callout kind="home">
+                <ul>{f.broughtHome.map((b) => <li><b><T v={b.item} /></b>{b.where && <> - <T v={b.where} /></>}{b.note && <>. <T v={b.note} /></>}</li>)}</ul>
+              </Callout>
+            )}
+          </>
+        ))}
+        {f?.worthTheDetour && (
+          <Callout kind="detour">
+            <T tag="p" v={f.worthTheDetour.text} />
+            {f.worthTheDetour.place && <a href={anchor(f.worthTheDetour.place.id)}>{nameOf(f.worthTheDetour.place)} ↑</a>}
+          </Callout>
+        )}
+        {f?.notWorthTheHype && (
+          <Callout kind="hype">
+            <T tag="p" v={f.notWorthTheHype.text} />
+            {f.notWorthTheHype.place && <a href={anchor(f.notWorthTheHype.place.id)}>{nameOf(f.notWorthTheHype.place)} ↑</a>}
+          </Callout>
+        )}
+      </section>
+    )}
+
+    <!-- D. Where to eat and drink -->
+    {(eatGroups.length > 0 || d.dishes) && (
+      <section class="c-section" id="eat">
+        <h2 class="c-title">Where to eat &amp; drink</h2>
+        {d.dishes && (
+          <>
+            <h3 class="group-title">Local dishes to try</h3>
+            <ul class="dishes">{d.dishes.map((x) => <li><b><T v={x.name} /></b>{x.note && <> - <T v={x.note} /></>}</li>)}</ul>
+          </>
+        )}
+        {eatGroups.map((g) => (
+          <>
+            <h3 class="group-title">{g.title}</h3>
+            <div class="places">{g.items.map((p) => <PlaceCard place={p} />)}</div>
+          </>
+        ))}
+        {f?.addressBook && (
+          <Callout kind="book">
+            <p>{f.addressBook.map((r, i) => <>{i > 0 && ' · '}<a href={anchor(r.id)}>{nameOf(r)}</a></>)}</p>
+          </Callout>
+        )}
+      </section>
+    )}
+
+    <!-- E. Where to stay -->
+    {(d.stay || stayPlaces.length > 0) && (
+      <section class="c-section" id="stay">
+        <h2 class="c-title">Where to stay</h2>
+        {(d.stay?.stayedAt || d.stay?.opinion) && (
+          <div class="info-card stay-mine">
+            <span class="info-card__icon">🛏</span>
+            <h4>Where I stayed{d.stay?.stayedAt && <>: <T v={d.stay.stayedAt} /></>}</h4>
+            {d.stay?.opinion && <T tag="p" v={d.stay.opinion} />}
+            {d.stay?.link && <a href={d.stay.link} target="_blank" rel="noopener">See the place ↗</a>}
+          </div>
+        )}
+        {d.stay?.areas && (
+          <div class="areas">
+            {d.stay.areas.map((a) => (
+              <div class="area">
+                <h4><T v={a.name} /> {a.verdict && <span class={`area__verdict area__verdict--${a.verdict}`}>{VERDICT[a.verdict]}</span>}</h4>
+                {a.pros && <p><b>＋</b> <T v={a.pros} /></p>}
+                {a.cons && <p><b>－</b> <T v={a.cons} /></p>}
+              </div>
+            ))}
+          </div>
+        )}
+        {stayPlaces.length > 0 && <div class="places">{stayPlaces.map((p) => <PlaceCard place={p} />)}</div>}
+      </section>
+    )}
+
+    <!-- F. What to book in advance -->
+    {book.length > 0 && (
+      <section class="c-section" id="book">
+        <h2 class="c-title">What to book in advance</h2>
+        <div class="book-cols">
+          {BOOK_LEVELS.map(([lvl, title, sub]) => {
+            const items = book.filter((b) => b.level === lvl);
+            return items.length > 0 && (
+              <div class={`book-col book-col--${lvl}`}>
+                <h4>{title}</h4>
+                <p class="book-col__sub">{sub}</p>
+                <ul>
+                  {items.map((b) => (
+                    <li>
+                      <b><T v={b.what} /></b>
+                      {b.ahead && <span class="book-col__ahead"> · <T v={b.ahead} /></span>}
+                      {b.note && <T tag="p" v={b.note} />}
+                      {b.link && <a href={b.link} target="_blank" rel="noopener">Official booking ↗</a>}
+                      {b.place && <a href={anchor(b.place.id)}> {nameOf(b.place)} ↑</a>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        {d.bookAheadChecked && <p class="checked">Booking info checked: <T v={d.bookAheadChecked} /></p>}
+      </section>
+    )}
+
+    <!-- G. Itinerary -->
+    {(itActual || itRec) && (
+      <section class="c-section" id="itinerary">
+        <h2 class="c-title">Itinerary</h2>
+        <div class="itins">
+          {itActual && (
+            <div class="itin itin--actual">
+              <h3 class="group-title">What I actually did</h3>
+              {entry.data.itinerary?.actualDraft && <p class="todo"><b class="todo__tag">✎ Needs info</b> This is the plan, not confirmed yet. Tell me what really happened, then set <code>actualDraft: false</code>.</p>}
+              {d.itinerary.actualNote && <T tag="p" class="itin__note" v={d.itinerary.actualNote} />}
+              {itActual.map((day, i) => <DayPlan day={day} n={i + 1} />)}
+            </div>
+          )}
+          {itRec && (
+            <div class="itin itin--rec">
+              <h3 class="group-title">What I'd recommend</h3>
+              {entry.data.itinerary?.recommendedDraft && <p class="todo"><b class="todo__tag">✎ Needs info</b> Drafted from your notes. Approve or change it, then set <code>recommendedDraft: false</code>.</p>}
+              {d.itinerary.recommendedNote && <T tag="p" class="itin__note" v={d.itinerary.recommendedNote} />}
+              {itRec.map((day, i) => <DayPlan day={day} n={i + 1} />)}
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    {mapPins.length > 0 && (
+      <section class="c-section">
+        <h2 class="c-title">On the map</h2>
+        <div id="destmap" class="dest-map"></div>
+        <p class="checked">● tried &amp; tested &nbsp; ○ researched</p>
+      </section>
+    )}
+
+    <!-- H. My travel diary -->
+    {(hasDiary || trips.length > 0 || f?.throughMyLens) && (
+      <section class="c-section" id="diary">
+        <h2 class="c-title">My travel diary</h2>
+        {hasDiary && <div class="story c-story"><Content /></div>}
+        {f?.throughMyLens && (
+          <>
+            <h3 class="group-title">📷 Through my lens</h3>
+            <div class="lens">
+              {f.throughMyLens.map((ph) => (
+                <figure><img src={ph.src} alt={ph.caption ?? ''} loading="lazy" />{ph.caption && <figcaption><T v={ph.caption} /></figcaption>}</figure>
+              ))}
+            </div>
+          </>
+        )}
+        {trips.length > 0 && (
+          <div class="diary-trips">
+            {trips.map((t) => (
+              <a class="diary-trip" href={`/trips/${t!.id}/`}>
+                <img src={t!.data.image} alt="" loading="lazy" />
+                <span><small>{t!.data.dates}</small><b>{t!.data.title}</b><span>Read the full journal ›</span></span>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- I. Things I wish I knew -->
+    {(d.wishIKnew || f?.nobodyToldMe) && (
+      <section class="c-section" id="wish">
+        <h2 class="c-title">Things I wish I knew</h2>
+        {d.wishIKnew && (
+          <ul class="wish">
+            {d.wishIKnew.map((w) => <li><span class={`wish__kind wish__kind--${w.kind}`}>{WISH[w.kind]}</span> <T v={w.text} /></li>)}
+          </ul>
+        )}
+        {f?.nobodyToldMe && <Callout kind="nobody"><ul>{f.nobodyToldMe.map((x) => <li><T v={x} /></li>)}</ul></Callout>}
+      </section>
+    )}
+
+    <!-- J. Budget -->
+    {d.budget && (d.budget.actual || d.budget.estimate) && (
+      <section class="c-section" id="budget">
+        <h2 class="c-title">Budget</h2>
+        <div class="budget-cols">
+          {d.budget.actual && (
+            <table class="budget">
+              <caption>What I actually spent</caption>
+              {d.budget.actual.map((b) => <tr><th><T v={b.item} /></th><td><T v={b.amount} />{b.note && <small> <T v={b.note} /></small>}</td></tr>)}
+              {d.budget.actualTotal && <tr class="budget__total"><th>Total</th><td><T v={d.budget.actualTotal} /></td></tr>}
+            </table>
+          )}
+          {d.budget.estimate && (
+            <table class="budget budget--estimate">
+              <caption>Estimate for your trip</caption>
+              {d.budget.estimate.map((b) => <tr><th><T v={b.item} /></th><td><T v={b.amount} />{b.note && <small> <T v={b.note} /></small>}</td></tr>)}
+              {d.budget.estimateTotal && <tr class="budget__total"><th>Total</th><td><T v={d.budget.estimateTotal} /></td></tr>}
+            </table>
+          )}
+        </div>
+        {d.budget.checked && <p class="checked">Prices checked: <T v={d.budget.checked} /></p>}
+      </section>
+    )}
+
+    {f?.ifIWentBack && <Callout kind="back"><T tag="p" v={f.ifIWentBack} /></Callout>}
+
+    {d.sources && (
+      <p class="sources"><b>Sources for researched info:</b> {d.sources.map((s, i) => <>{i > 0 && ' · '}<T v={s} /></>)}</p>
+    )}
+  </div>
+
+  <footer class="site-footer">
+    <span>à bientôt, {d.name} ✧</span>
+    <a href={`/countries/${d.country}/`}>‹ back to {country?.name}</a>
+  </footer>
+
+  {mapPins.length > 0 && (
+    <>
+      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" is:inline></script>
+      <script is:inline define:vars={{ pins: mapPins }}>
+        const map = L.map('destmap', { scrollWheelZoom: false });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19,
+        }).addTo(map);
+        const markers = pins.map((p) =>
+          L.circleMarker(p.c, {
+            radius: 8, weight: 3, color: '#E8553D',
+            fillColor: p.t === 'tested' ? '#E8553D' : '#fff', fillOpacity: 1,
+          })
+            .addTo(map)
+            .bindPopup(`<a href="${p.a}" style="font-family:Quicksand,sans-serif;font-weight:700;color:#C94430">${p.n} ↓</a>`)
+        );
+        map.fitBounds(L.featureGroup(markers).getBounds().pad(0.2));
+      </script>
+    </>
+  )}
+</BaseLayout>

@@ -4,11 +4,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import { countries, countryFlags } from '../data/countries';
 import { placesByCountry as buildPlaces } from '../data/places';
+import { SHOW_DRAFTS } from '../lib/drafts';
 
 const trips = (await getCollection('trips')).sort((a, b) => b.data.order - a.data.order);
 
 // Pins shown on the globe once you click into a country (see src/data/places.ts)
-const placesByCountry = buildPlaces(trips);
+const dests = await getCollection('destinations', (d) => d.data.status === 'published' || SHOW_DRAFTS);
+const placesByCountry = buildPlaces(trips, dests);
 
 const tripCountByCountry = {};
 for (const t of trips) {
@@ -103,7 +105,7 @@ const visited = Object.fromEntries(
 
   <footer class="wrap">
     <span class="hand">à bientôt, quelque part ✧</span>
-    <p style="margin-top:8px;font-size:.85rem">The Local Stop · made with wanderlust by Zeynep</p>
+    <p style="margin-top:8px;font-size:.85rem">The Local Stop · made with Claude by Zeynep</p>
   </footer>
 
   <script type="application/json" id="globe-data" set:html={JSON.stringify(visited)}></script>

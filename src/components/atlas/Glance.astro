@@ -1,0 +1,16 @@
+---
+// "At a glance" tiles - pass [label, value] pairs; empty values are skipped.
+import T from './T.astro';
+interface Props { items: [string, string | undefined, string?][] }
+const items = Astro.props.items.filter(([, v]) => v);
+---
+{items.length > 0 && (
+  <dl class="glance">
+    {items.map(([k, v, icon], i) => (
+      <div class={`glance__item stat--${i % 2 ? 'pink' : 'sand'}`}>
+        <dt>{icon && <span aria-hidden="true">{icon} </span>}{k}</dt>
+        <dd><T v={v} /></dd>
+      </div>
+    ))}
+  </dl>
+)}

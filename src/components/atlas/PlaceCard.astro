@@ -1,0 +1,55 @@
+---
+// One place / experience. The same entry is reused on guides, itineraries and maps.
+import type { CollectionEntry } from 'astro:content';
+import T from './T.astro';
+import { clean } from '../../lib/drafts';
+interface Props { place: CollectionEntry<'places'> }
+const { place } = Astro.props;
+const p = clean(place.data)!;
+const pr = p.practical;
+const slug = place.id.split('/').pop();
+const LABEL_TEXT: Record<string, string> = {
+  'must-see': 'Must-see', favourite: 'Personal favourite', 'hidden-gem': 'Hidden gem',
+  'worth-the-detour': 'Worth the detour', 'book-ahead': 'Book in advance', overrated: 'Overrated', free: 'Free to visit',
+};
+const RES: Record<string, string> = { required: 'Booking required', recommended: 'Booking recommended', 'no-need': 'No booking needed' };
+const city = place.data.destination.id.split('/').pop()!.replace(/-/g, ' ');
+const q = [p.name, p.address, city].filter(Boolean).join(', ');
+const maps = pr?.maps ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const facts: [string, string | undefined][] = pr ? [
+  ['Price', pr.price], ['Hours', pr.hours], ['Time needed', pr.duration], ['Best time', pr.bestTime],
+  ['Booking', pr.reservation ? [RES[pr.reservation.level], pr.reservation.note].filter(Boolean).join(' - ') : undefined],
+  ['Accessibility', pr.accessibility], ['Photos', pr.photography],
+] : [];
+const shownFacts = facts.filter(([, v]) => v);
+---
+<article class={`place place--${p.status}`} id={slug}>
+  {p.photo && <img class="place__photo" src={p.photo} alt={p.name} loading="lazy" />}
+  <div class="place__body">
+    <div class="place__meta">
+      <span class={`place__status place__status--${p.status}`}>{p.status === 'tested' ? '✓ Tried & tested' : '⌕ Researched, not tried yet'}</span>
+      {p.labels?.map((l) => <span class={`label label--${l}`}>{LABEL_TEXT[l]}</span>)}
+    </div>
+    <h4 class="place__name">{p.name}</h4>
+    {(p.subcategory || p.neighbourhood) && (
+      <p class="place__where">{[p.subcategory, p.neighbourhood].filter(Boolean).join(' · ')}</p>
+    )}
+    <T tag="p" v={p.summary} />
+    {p.context && <p class="place__context"><b>Context.</b> <T v={p.context} /></p>}
+    {p.why && <p><b>Why go.</b> <T v={p.why} /></p>}
+    {p.experience && <div class="place__mine"><b>My experience{p.visitedOn ? ` (${p.visitedOn})` : ''}.</b> <T v={p.experience} /></div>}
+    {p.recommendation && <p class="place__rec"><b>My tip.</b> <T v={p.recommendation} /></p>}
+    {shownFacts.length > 0 && (
+      <dl class="place__facts">
+        {shownFacts.map(([k, v]) => <div><dt>{k}</dt><dd><T v={v} /></dd></div>)}
+      </dl>
+    )}
+    {pr?.tips && <ul class="place__tips">{pr.tips.map((t) => <li><T v={t} /></li>)}</ul>}
+    <p class="place__links">
+      {pr?.website && <a href={pr.website} target="_blank" rel="noopener">Official site ↗</a>}
+      {pr?.booking && <a href={pr.booking} target="_blank" rel="noopener">Book ↗</a>}
+      {maps && <a href={maps} target="_blank" rel="noopener">Google Maps ↗</a>}
+      {pr?.checked && <small class="place__checked">Practical info checked: <T v={pr.checked} /></small>}
+    </p>
+  </div>
+</article>

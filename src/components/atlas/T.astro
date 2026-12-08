@@ -1,0 +1,23 @@
+---
+// Renders one content string. Plain text may contain inline <b>/<i>/<a>.
+// "TODO: ..."   → red "Needs info" note (dev only)
+// "VERIFY: ..." → the text, followed by a red "needs verification" tag (dev only)
+import { markerOf, stripMarker, splitInline, SHOW_DRAFTS } from '../../lib/drafts';
+interface Props { v?: string; tag?: string; class?: string }
+const { v, tag = 'span', class: cls } = Astro.props;
+const m = markerOf(v);
+const [head, inl, note] = v && !m ? splitInline(v) : ['', null, ''];
+const show = v && (!m || SHOW_DRAFTS);
+const Tag = tag as any;
+---
+{show && (
+  m === 'TODO' ? (
+    <Tag class:list={[cls, 'todo']}><b class="todo__tag">✎ Needs info</b> <span set:html={stripMarker(v!)} /></Tag>
+  ) : m === 'VERIFY' ? (
+    <Tag class={cls}><span set:html={stripMarker(v!)} /> <b class="todo__tag todo__tag--verify">needs verification</b></Tag>
+  ) : inl ? (
+    <Tag class={cls}><span set:html={head} />{SHOW_DRAFTS && <> <span class={inl === 'TODO' ? 'todo' : ''}><b class={`todo__tag${inl === 'VERIFY' ? ' todo__tag--verify' : ''}`}>{inl === 'TODO' ? '✎ Needs info' : 'needs verification'}</b> <span set:html={note} /></span></>}</Tag>
+  ) : (
+    <Tag class={cls} set:html={v} />
+  )
+)}

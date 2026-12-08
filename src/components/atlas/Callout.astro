@@ -1,0 +1,20 @@
+---
+// Recurring editorial features ("My favourite moment", "Worth the detour"...)
+interface Props { kind: 'moment' | 'detour' | 'hype' | 'home' | 'nobody' | 'back' | 'book' | 'note'; title?: string }
+const META = {
+  moment: ['💛', 'My favourite moment'],
+  detour: ['🧭', 'Worth the detour'],
+  hype: ['🙃', 'Not worth the hype'],
+  home: ['🧺', 'What I brought home'],
+  nobody: ['🤫', 'Things nobody told me'],
+  back: ['🔁', 'If I went back'],
+  book: ['📇', 'My little address book'],
+  note: ['✎', 'Note'],
+} as const;
+const { kind, title } = Astro.props;
+const [icon, label] = META[kind];
+---
+<aside class={`callout callout--${kind}`}>
+  <p class="callout__label"><span aria-hidden="true">{icon}</span> {title ?? label}</p>
+  <div class="callout__body"><slot /></div>
+</aside>

@@ -408,6 +408,39 @@ const goldenGate = () => {
   return g;
 };
 
+// Kilimanjaro: Kibo's broad, flat-topped cone in climate bands - rainforest
+// skirt, moorland, alpine desert, then the glacier cap with its crater -
+// and the jagged second summit, Mawenzi, off to the east.
+const kilimanjaro = () => {
+  const FOREST = '#5F8F45';
+  const MOOR = '#B39B68';
+  const ALPINE = '#8E7A66';
+  const ROCK = '#76624F';
+  const g = group(
+    cyl(0.64, 0.82, 0.1, 10, FOREST),
+    cyl(0.45, 0.64, 0.14, 10, MOOR, [0, 0.1, 0]),
+    cyl(0.27, 0.45, 0.16, 10, ALPINE, [0, 0.24, 0]),
+    cyl(0.2, 0.27, 0.07, 10, WHITE, [0, 0.4, 0]),
+    cyl(0.12, 0.12, 0.012, 10, '#DCD6CC', [0, 0.465, 0]) // the crater
+  );
+  // glacier tongues running down the upper slopes
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.3;
+    const r = 0.27;
+    g.add(beam([Math.sin(a) * 0.2, 0.44, Math.cos(a) * 0.2], [Math.sin(a) * r * 1.25, 0.31 - (i % 2) * 0.04, Math.cos(a) * r * 1.25], 0.035, 0.012, WHITE));
+  }
+  // Mawenzi: a craggy cluster of rock spires
+  [[0.46, -0.16, 0.3, 0.17], [0.55, -0.08, 0.22, 0.12], [0.4, -0.27, 0.2, 0.11], [0.58, -0.24, 0.16, 0.09]].forEach(([x, z, h, r]) =>
+    g.add(cyl(0, r, h, 5, ROCK, [x, 0.06, z], [0, x * 7, 0]))
+  );
+  // a few trees in the rainforest belt
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    g.add(cyl(0, 0.05, 0.11, 5, '#3F6E33', [Math.sin(a) * 0.76, 0, Math.cos(a) * 0.76]));
+  }
+  return g;
+};
+
 export const LANDMARKS = [
   { name: 'Eiffel Tower', place: 'Paris', country: 'FRA', lat: 48.858, lng: 2.294, size: 1.35, build: eiffel },
   { name: 'Statue of Liberty', place: 'New York', country: 'USA', lat: 40.689, lng: -74.044, size: 1.0, build: liberty },
@@ -420,6 +453,7 @@ export const LANDMARKS = [
   { name: 'Taj Mahal', place: 'Agra', country: 'IND', lat: 27.175, lng: 78.042, size: 1.0, build: tajMahal },
   { name: 'Christ the Redeemer', place: 'Rio de Janeiro', country: 'BRA', lat: -22.951, lng: -43.21, size: 1.0, build: christRedeemer },
   { name: 'Sydney Opera House', place: 'Sydney', country: 'AUS', lat: -33.857, lng: 151.215, size: 1.0, build: operaHouse },
+  { name: 'Mount Kilimanjaro', place: 'Tanzania', country: 'TZA', lat: -3.067, lng: 37.356, size: 0.6, build: kilimanjaro },
   { name: 'Golden Gate Bridge', place: 'San Francisco', country: 'USA', lat: 37.82, lng: -122.478, size: 1.0, build: goldenGate },
 ];
 

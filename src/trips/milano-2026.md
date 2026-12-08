@@ -10,6 +10,7 @@ image: "/Assets/Italy/102-pasta-and-wine-on-balcony.jpg"
 heroImage: "/Assets/Italy/12-woman-smiling-by-castle.jpg"
 order: 100
 countryCode: "ITA"
+destinations: ["ita/milan", "ita/lake-como"]
 coords: [45.75, 9.25]
 pins:
   - { n: "Milano - home base", c: [45.4642, 9.1900], e: "🏠" }

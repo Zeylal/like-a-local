@@ -221,7 +221,10 @@ function focusPlace(i) {
     p.info || (p.trip ? `A stop on my "${p.trip}" trip.` : `On my ${v.name} list - notes coming soon.`);
   panelInfo.hidden = false;
   panelPlaces.hidden = true;
-  if (p.url) {
+  if (p.guide) {
+    panelLink.href = p.guide;
+    panelLink.textContent = `Open the ${p.cityName ?? p.name} guide ›`;
+  } else if (p.url) {
     panelLink.href = p.url;
     panelLink.textContent = 'Read the trip ›';
   } else {

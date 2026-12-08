@@ -6,6 +6,10 @@ import CountryMap from '../../components/CountryMap.astro';
 import RecordPlayer from '../../components/RecordPlayer.astro';
 import { countries, countryFlags } from '../../data/countries';
 import { placesByCountry } from '../../data/places';
+import T from '../../components/atlas/T.astro';
+import Glance from '../../components/atlas/Glance.astro';
+import Callout from '../../components/atlas/Callout.astro';
+import { clean, drafts, SHOW_DRAFTS } from '../../lib/drafts';
 
 export async function getStaticPaths() {
   return Object.keys(countries).map((code) => ({ params: { code } }));
@@ -16,16 +20,26 @@ const country = countries[code];
 
 const allTrips = await getCollection('trips');
 const trips = allTrips.filter((t) => t.data.countryCode === code).sort((a, b) => b.data.order - a.data.order);
-const places = placesByCountry(allTrips)[code] ?? [];
+const destEntries = (
+  await getCollection('destinations', (d) => d.data.country === code && (d.data.status === 'published' || SHOW_DRAFTS))
+).sort((a, b) => b.data.order - a.data.order || a.data.name.localeCompare(b.data.name));
+const places = placesByCountry(allTrips, destEntries)[code] ?? [];
 
 // Optional richer write-up — src/countries/<code>.md (see src/content.config.ts).
 // The glob loader lowercases ids from filenames, so TUR.md -> id "tur".
 const story = await getEntry('countryStories', code.toLowerCase());
-const StoryContent = story ? (await render(story)).Content : null;
+const StoryContent = story && (story.body ?? '').trim() ? (await render(story)).Content : null;
+const cs = story ? clean(story.data) : undefined; // country content, drafts handled
+const draftList = SHOW_DRAFTS && story ? drafts(story.data) : [];
+const byu = cs?.beforeYouGo;
+const ga = cs?.gettingAround;
+const cul = cs?.culture;
+const exp = cs?.experience;
+const cf = cs?.features;
 
 // ---- "About" block ----
 const subtitle = story?.data.tagline ?? country.tags.filter((t) => t !== country.name).join(' · ');
-const introParas = country.intro.length ? country.intro : (trips[0]?.data.about ?? []).slice(0, 2);
+const introParas = cs?.intro ?? (country.intro.length ? country.intro : (trips[0]?.data.about ?? []).slice(0, 2));
 const cityCount = country.cities?.length ?? 0;
 const flight = country.travelTimeFromFrance?.match(/(\d+h\d*)/)?.[1];
 const stats = [
@@ -52,13 +66,22 @@ const tripStops = places.filter((p) => !p.isCity).length;
     <a class="back" href="/#map">‹ back to the map</a>
     <RecordPlayer code={code} name={country.name} iso2={countryFlags[code]?.iso2} />
 
+    {draftList.length > 0 && (
+      <details class="draft-list">
+        <summary><b class="todo__tag">✎ {draftList.length} things still to fill in or check</b> (only you see this)</summary>
+        <ul>{draftList.map((x) => <li><span class={x.kind === 'TODO' ? 'todo' : ''}>{x.kind === 'TODO' ? 'Needs info' : 'Verify'}</span> · {x.text}</li>)}</ul>
+      </details>
+    )}
+
     <!-- About -->
     <section class="c-section">
       <h1 class="c-title">About {country.name} <span class="c-flag">{country.emoji}</span></h1>
       <div class="c-about">
         <div class="c-about__text">
           {subtitle && <h3 class="c-subtitle">{subtitle}</h3>}
-          {introParas.map((p) => <p>{p}</p>)}
+          {introParas.map((p) => <T tag="p" v={p} />)}
+          {cs?.impression && <><h4 class="c-mini">My impression</h4>{cs.impression.map((p) => <T tag="p" v={p} />)}</>}
+          {cs?.whyGo && <><h4 class="c-mini">Why go</h4>{cs.whyGo.map((p) => <T tag="p" v={p} />)}</>}
         </div>
         <div class="c-about__media">
           {country.heroImage && <img class="c-about__photo" src={country.heroImage} alt={country.name} />}
@@ -72,6 +95,46 @@ const tripStops = places.filter((p) => !p.isCity).length;
         </div>
       </div>
     </section>
+
+    <!-- Country at a glance -->
+    {cs?.glance && (
+      <section class="c-section">
+        <h2 class="c-title">{country.name} at a glance</h2>
+        <Glance items={[
+          ['Capital', cs.glance.capital, '🏛'],
+          ['Language', cs.glance.language, '💬'],
+          ['Currency', cs.glance.currency, '💶'],
+          ['Time zone', cs.glance.timezone, '🕰'],
+          ['How long to go for', cs.glance.duration, '🗓'],
+          ['Best time to visit', cs.glance.bestTime ?? country.whenToGo, '☀️'],
+          ['Affordability', cs.glance.affordability, '👛'],
+        ]} />
+      </section>
+    )}
+
+    <!-- Explore destinations -->
+    {destEntries.length > 0 && (
+      <section class="c-section" id="destinations">
+        <h2 class="c-title">Explore {country.name}</h2>
+        <div class="dest-cards">
+          {destEntries.map((dst) => {
+            const dd = clean(dst.data)!;
+            const img = dd.card ?? dd.hero ?? country.heroImage;
+            return (
+              <a class="dest-card" href={`/countries/${code}/${dst.id.split('/').pop()}/`}>
+                {img && <img src={img} alt="" loading="lazy" />}
+                <span class="dest-card__body">
+                  <small>{dd.type}{dd.region ? ` · ${dd.region}` : ''}{dst.data.status === 'draft' ? ' · draft' : ''}</small>
+                  <b>{dd.name}</b>
+                  {dd.summary && <T tag="span" v={dd.summary} />}
+                  <span class="dest-card__more">Open the guide ›</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
 
     <!-- Map / route -->
     <section class="c-panel">
@@ -173,17 +236,98 @@ const tripStops = places.filter((p) => !p.isCity).length;
       </section>
     )}
 
-    <!-- Practical info -->
-    <section class="c-section">
+    <!-- Before you go -->
+    {byu && (
+      <section class="c-section" id="before">
+        <h2 class="c-title">Before you go</h2>
+        <div class="info-grid">
+          {byu.visa && (
+            <div class="info-card"><span class="info-card__icon">🛂</span><h4>Visa &amp; entry</h4>
+              {byu.visa.map((v) => <p><b><T v={v.for} />:</b> <T v={v.text} /></p>)}</div>
+          )}
+          {byu.money && <div class="info-card"><span class="info-card__icon">💳</span><h4>Money, cash &amp; cards</h4><T tag="p" v={byu.money} /></div>}
+          {byu.internet && <div class="info-card"><span class="info-card__icon">📶</span><h4>Internet, SIM &amp; eSIM</h4><T tag="p" v={byu.internet} /></div>}
+          {byu.apps && (
+            <div class="info-card"><span class="info-card__icon">📱</span><h4>Useful apps</h4>
+              <ul>{byu.apps.map((a) => <li><b><T v={a.name} /></b> - <T v={a.for} /></li>)}</ul></div>
+          )}
+          {byu.safety && <div class="info-card"><span class="info-card__icon">🛡</span><h4>Safety</h4><T tag="p" v={byu.safety} /></div>}
+          {byu.scams && <div class="info-card"><span class="info-card__icon">⚠️</span><h4>Common scams</h4><T tag="p" v={byu.scams} /></div>}
+          {byu.etiquette && <div class="info-card"><span class="info-card__icon">🤝</span><h4>Etiquette</h4><T tag="p" v={byu.etiquette} /></div>}
+          {byu.dress && <div class="info-card"><span class="info-card__icon">🧣</span><h4>What to wear</h4><T tag="p" v={byu.dress} /></div>}
+          {byu.tipping && <div class="info-card"><span class="info-card__icon">🪙</span><h4>Tipping</h4><T tag="p" v={byu.tipping} /></div>}
+          {byu.plugs && <div class="info-card"><span class="info-card__icon">🔌</span><h4>Plugs &amp; power</h4><T tag="p" v={byu.plugs} /></div>}
+          {byu.other && <div class="info-card"><span class="info-card__icon">📝</span><h4>Also good to know</h4><ul>{byu.other.map((o) => <li><T v={o} /></li>)}</ul></div>}
+        </div>
+        {byu.checked && <p class="checked">Checked: <T v={byu.checked} /></p>}
+      </section>
+    )}
+
+    <!-- Getting around -->
+    {ga && (
+      <section class="c-section" id="getting-around">
+        <h2 class="c-title">Getting around</h2>
+        <div class="info-grid">
+          {ga.airport && <div class="info-card"><span class="info-card__icon">✈️</span><h4>From the airport</h4><T tag="p" v={ga.airport} /></div>}
+          {ga.publicTransport && <div class="info-card"><span class="info-card__icon">🚇</span><h4>Public transport</h4><T tag="p" v={ga.publicTransport} /></div>}
+          {ga.taxis && <div class="info-card"><span class="info-card__icon">🚕</span><h4>Taxis &amp; ride-hailing</h4><T tag="p" v={ga.taxis} /></div>}
+          {ga.intercity && <div class="info-card"><span class="info-card__icon">🚆</span><h4>Between cities</h4><T tag="p" v={ga.intercity} /></div>}
+          {ga.carRental && <div class="info-card"><span class="info-card__icon">🚗</span><h4>Car rental</h4><T tag="p" v={ga.carRental} /></div>}
+        </div>
+        {ga.checked && <p class="checked">Checked: <T v={ga.checked} /></p>}
+      </section>
+    )}
+
+    <!-- Culture & gastronomy -->
+    {cul && (
+      <section class="c-section" id="culture">
+        <h2 class="c-title">Culture &amp; food</h2>
+        <div class="info-grid">
+          {cul.specialities && (
+            <div class="info-card"><span class="info-card__icon">🍽</span><h4>Local specialities</h4>
+              <ul>{cul.specialities.map((x) => <li><b><T v={x.name} /></b>{x.note && <> - <T v={x.note} /></>}</li>)}</ul></div>
+          )}
+          {cul.particularities && <div class="info-card"><span class="info-card__icon">🧭</span><h4>Cultural particularities</h4><T tag="p" v={cul.particularities} /></div>}
+          {cul.traditions && <div class="info-card"><span class="info-card__icon">🎉</span><h4>Traditions</h4><T tag="p" v={cul.traditions} /></div>}
+          {cul.crafts && <div class="info-card"><span class="info-card__icon">🧵</span><h4>Crafts &amp; real souvenirs</h4><T tag="p" v={cul.crafts} /></div>}
+        </div>
+        {cf?.broughtHome && (
+          <Callout kind="home"><ul>{cf.broughtHome.map((b) => <li><b><T v={b.item} /></b>{b.where && <> - <T v={b.where} /></>}{b.note && <>. <T v={b.note} /></>}</li>)}</ul></Callout>
+        )}
+      </section>
+    )}
+
+    <!-- My experience -->
+    {(exp || cf?.favouriteMoment) && (
+      <section class="c-section" id="experience">
+        <h2 class="c-title">My experience</h2>
+        {exp && (
+          <div class="info-grid">
+            {exp.surprised && <div class="info-card"><span class="info-card__icon">😮</span><h4>What surprised me</h4><T tag="p" v={exp.surprised} /></div>}
+            {exp.loved && <div class="info-card"><span class="info-card__icon">💛</span><h4>What I loved</h4><T tag="p" v={exp.loved} /></div>}
+            {exp.challenging && <div class="info-card"><span class="info-card__icon">😮‍💨</span><h4>What I found hard</h4><T tag="p" v={exp.challenging} /></div>}
+            {exp.wishIKnew && <div class="info-card"><span class="info-card__icon">💡</span><h4>What I wish I'd known</h4><T tag="p" v={exp.wishIKnew} /></div>}
+          </div>
+        )}
+        {cf?.favouriteMoment && <Callout kind="moment"><T tag="p" v={cf.favouriteMoment} /></Callout>}
+        {cf?.nobodyToldMe && <Callout kind="nobody"><ul>{cf.nobodyToldMe.map((x) => <li><T v={x} /></li>)}</ul></Callout>}
+        {cf?.ifIWentBack && <Callout kind="back"><T tag="p" v={cf.ifIWentBack} /></Callout>}
+      </section>
+    )}
+
+    {cs?.sources && <p class="sources"><b>Sources for researched info:</b> {cs.sources.map((x, i) => <>{i > 0 && ' · '}<T v={x} /></>)}</p>}
+
+    <!-- Practical info (quick version, until "Before you go" is written) -->
+    {!byu && <section class="c-section">
       <h2 class="c-title">Good to know</h2>
       <div class="info-grid">
-        <div class="info-card"><span class="info-card__icon">🛂</span><h4>Visa</h4><p>{country.visa}</p></div>
-        <div class="info-card"><span class="info-card__icon">☀️</span><h4>When to go</h4><p>{country.whenToGo}</p></div>
+        <div class="info-card"><span class="info-card__icon">🛂</span><h4>Visa</h4><T tag="p" v={country.visa} /></div>
+        <div class="info-card"><span class="info-card__icon">☀️</span><h4>When to go</h4><T tag="p" v={country.whenToGo} /></div>
         {country.travelTimeFromFrance && (
           <div class="info-card"><span class="info-card__icon">✈️</span><h4>Getting there</h4><p>{country.travelTimeFromFrance}</p></div>
         )}
       </div>
-    </section>
+    </section>}
   </div>
 
   <footer class="site-footer">

@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntries, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import CityIntro from '../../components/CityIntro.astro';
@@ -17,6 +17,8 @@ const { data } = trip;
 const { Content, headings } = await render(trip);
 const hasStory = (trip.body ?? '').trim().length > 0;
 const heroImage = data.heroImage ?? data.image;
+// destination guides this journal belongs to (practical info lives there)
+const guides = data.destinations ? await getEntries(data.destinations) : [];
 
 // Quick-nav links, in the order sections actually render on the page.
 const navItems = [
@@ -52,6 +54,14 @@ const navItems = [
   </header>
 
   <CityIntro about={data.about} heroImage={heroImage} hotspots={[]} />
+
+  {guides.length > 0 && (
+    <div class="wrap">
+      <p class="guide-links">📖 The practical guides:
+        {guides.map((g) => <a href={`/countries/${g.data.country}/${g.id.split('/').pop()}/`}>{g.data.name} ›</a>)}
+      </p>
+    </div>
+  )}
 
   <HighlightsCarousel highlights={data.highlights ?? []} />
 
