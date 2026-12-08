@@ -1,0 +1,254 @@
+---
+// "Where should you go next?" - a ring of passport stamps (one per country
+// on the site) spins around a passport; press the button and it lands on a
+// random country, then the passport opens with that country stamped inside.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import { countries, countryFlags } from '../data/countries';
+
+const INKS = ['#E8553D', '#6E4A3A', '#3E6FA8', '#5E8C4A', '#8A4E9C', '#C9822B'];
+const SHAPES = ['circle', 'rect', 'postage', 'oval'];
+
+const list = Object.values(countries).map((c, i) => ({
+  code: c.code,
+  name: c.name,
+  emoji: c.emoji,
+  iso2: countryFlags[c.code]?.iso2,
+  whenToGo: c.whenToGo,
+  travel: c.travelTimeFromFrance ?? '',
+  url: `/countries/${c.code}/`,
+  ink: INKS[(i * 5) % INKS.length],
+  shape: SHAPES[i % SHAPES.length],
+  tilt: ((i * 37) % 17) - 8, // a little wonky, like real stamps
+}));
+const step = 360 / list.length;
+---
+<BaseLayout title="Where should you go next? - The Local Stop" bodyClass="trip spin-page">
+  <SiteNav />
+
+  <header class="spin-head">
+    <span class="spin-kicker">Can't decide?</span>
+    <h1>Where should you go next?</h1>
+    <p>Every stamp is a country from my map. Give the passport a spin and let it pick your next trip.</p>
+  </header>
+
+  <div class="stage-fit" id="stage-fit">
+    <div class="stage" id="stage">
+      <div class="pointer" aria-hidden="true">✈</div>
+
+      <div class="wheel" id="wheel">
+        {list.map((c, i) => (
+          <div
+            class={`stamp stamp--${c.shape}`}
+            data-i={i}
+            style={`--a:${i * step}deg;--tilt:${c.tilt}deg;--ink:${c.ink}`}
+          >
+            {c.iso2 ? <img src={`https://flagcdn.com/w40/${c.iso2}.png`} alt="" loading="lazy" /> : <span>{c.emoji}</span>}
+            <b>{c.name}</b>
+            <small>{c.code}</small>
+          </div>
+        ))}
+      </div>
+
+      <div class="passport" id="passport">
+        <div class="passport__page" aria-live="polite">
+          <div class="passport__lines"></div>
+          <div class="result" id="result" hidden>
+            <div class="result__stamp" id="result-stamp"></div>
+            <span class="result__kicker">Pack your bags for</span>
+            <strong class="result__name" id="result-name"></strong>
+            <p class="result__when" id="result-when"></p>
+            <a class="result__link" id="result-link" href="#">Plan it ›</a>
+          </div>
+        </div>
+        <div class="passport__cover">
+          <div class="cover__front">
+            <span class="cover__top">TRAVEL LIKE A LOCAL</span>
+            <div class="cover__emblem">
+              <div class="cover__globe"></div>
+            </div>
+            <span class="cover__title">PASSPORT</span>
+            <span class="cover__sub">PASSEPORT · PASAPORT</span>
+          </div>
+          <div class="cover__back"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spin-actions">
+    <button type="button" class="btn spin-btn" id="spin-btn">Spin the passport ✈️</button>
+  </div>
+
+  <footer class="site-footer">
+    <span>bon voyage ✧</span>
+    <a href="/#map">‹ back to the map</a>
+  </footer>
+
+  <script type="application/json" id="spin-data" set:html={JSON.stringify({ list, step })}></script>
+  <script>
+    const { list, step } = JSON.parse(document.getElementById('spin-data')!.textContent!);
+    const wheel = document.getElementById('wheel')!;
+    const stage = document.getElementById('stage')!;
+    const fit = document.getElementById('stage-fit')!;
+    const passport = document.getElementById('passport')!;
+    const btn = document.getElementById('spin-btn') as HTMLButtonElement;
+    const result = document.getElementById('result')!;
+    const stamps = [...wheel.querySelectorAll<HTMLElement>('.stamp')];
+
+    // scale the 600px stage down on small screens
+    const resize = () => stage.style.setProperty('--scale', String(Math.min(1, fit.clientWidth / 600)));
+    new ResizeObserver(resize).observe(fit);
+    resize();
+
+    // slow idle rotation until the first spin
+    let angle = 0;
+    let idle = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = -1;
+    const tick = () => {
+      if (!idle) return;
+      angle -= 0.08;
+      wheel.style.transform = `rotate(${angle}deg)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    btn.addEventListener('click', () => {
+      idle = false;
+      btn.disabled = true;
+      passport.classList.remove('is-open');
+      stamps.forEach((s) => s.classList.remove('is-picked'));
+
+      let i = Math.floor(Math.random() * list.length);
+      if (i === last) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+      last = i;
+
+      // stamp i sits at i*step degrees; turn the wheel so it ends up at the top
+      const mod = (n: number) => ((n % 360) + 360) % 360;
+      const target = angle + 360 * 5 + mod(-i * step - angle);
+      const delay = passport.dataset.opened ? 500 : 0; // let the cover close first
+      setTimeout(() => {
+        wheel.style.transition = 'transform 4.2s cubic-bezier(.12,.7,.08,1)';
+        wheel.style.transform = `rotate(${target}deg)`;
+        angle = target;
+      }, delay);
+
+      wheel.addEventListener(
+        'transitionend',
+        () => {
+          wheel.style.transition = '';
+          const c = list[i];
+          stamps[i].classList.add('is-picked');
+          document.getElementById('result-name')!.textContent = `${c.name} ${c.emoji}`;
+          document.getElementById('result-when')!.textContent = c.whenToGo;
+          const link = document.getElementById('result-link') as HTMLAnchorElement;
+          link.href = c.url;
+          link.textContent = `Plan ${c.name} ›`;
+          const big = document.getElementById('result-stamp')!;
+          big.innerHTML = stamps[i].innerHTML;
+          big.className = `result__stamp ${[...stamps[i].classList].find((k) => k.startsWith('stamp--'))}`;
+          big.style.setProperty('--ink', c.ink);
+          result.hidden = false;
+          // re-trigger the "thud" animation
+          big.style.animation = 'none';
+          void big.offsetWidth;
+          big.style.animation = '';
+          setTimeout(() => {
+            passport.classList.add('is-open');
+            passport.dataset.opened = '1';
+            btn.disabled = false;
+            btn.textContent = 'Spin again ✈️';
+          }, 250);
+        },
+        { once: true }
+      );
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .spin-head{text-align:center;max-width:640px;margin:10px auto 0;padding:0 20px}
+  .spin-kicker{font-family:'Quicksand',sans-serif;font-weight:700;color:var(--terra);letter-spacing:.04em}
+  .spin-head h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.15;margin:6px 0 10px;color:var(--brown)}
+  .spin-head p{color:var(--grey);line-height:1.6}
+
+  .stage-fit{width:min(600px,94vw);aspect-ratio:1;margin:56px auto 0;position:relative}
+  .stage{--scale:1;position:absolute;left:0;top:0;width:600px;height:600px;transform:scale(var(--scale));
+    transform-origin:top left;border-radius:50%;
+    background:radial-gradient(circle,var(--peach) 0 58%,#fff 58.4% 100%)}
+  .stage::before{content:'';position:absolute;inset:18px;border-radius:50%;border:2px dashed #EBCFA8}
+
+  .pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-90deg);z-index:5;
+    font-size:30px;color:var(--terra);filter:drop-shadow(0 3px 4px rgba(0,0,0,.2))}
+
+  /* ring of stamps */
+  .wheel{position:absolute;inset:0;will-change:transform}
+  .stamp{--size:70px;position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);
+    margin:calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    transform:rotate(var(--a)) translateY(-252px) rotate(var(--tilt));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:var(--ink);background:rgba(255,255,255,.85);opacity:.92;transition:scale .3s ease, opacity .3s ease}
+  .stamp img,.result__stamp img{width:24px;height:16px;object-fit:cover;border-radius:2px;filter:saturate(.85)}
+  .stamp b,.result__stamp b{font-family:'Quicksand',sans-serif;font-size:8.5px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.04em;text-align:center;line-height:1.05;max-width:90%}
+  .stamp small,.result__stamp small{font-size:7px;font-weight:700;letter-spacing:.2em;opacity:.8}
+  .stamp--circle{border-radius:50%;border:2.5px solid var(--ink);box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 4.5px var(--ink)}
+  .stamp--rect{border-radius:6px;border:2px dashed var(--ink)}
+  .stamp--postage{border:3px dotted var(--ink);border-radius:3px;
+    background:color-mix(in srgb, var(--ink) 10%, #fff)}
+  .stamp--oval{--size:76px;height:60px;margin-top:-30px;border-radius:50%;border:2.5px double var(--ink);border-width:4px}
+  .stamp.is-picked{scale:1.3;opacity:1;z-index:2;box-shadow:0 0 0 6px rgba(232,85,61,.15), inset 0 0 0 3px #fff, inset 0 0 0 4.5px var(--ink)}
+
+  /* passport in the middle */
+  .passport{position:absolute;left:50%;top:50%;width:190px;height:260px;margin:-130px 0 0 -95px;perspective:1100px;z-index:3}
+  .passport__page{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:#FFFBF3;
+    box-shadow:0 14px 34px rgba(110,74,58,.22);overflow:hidden;display:flex;align-items:center;justify-content:center;
+    background-image:repeating-radial-gradient(circle at 50% 120%, transparent 0 10px, rgba(232,85,61,.05) 10px 11px)}
+  .passport__lines{position:absolute;inset:auto 16px 16px;height:30px;
+    background:repeating-linear-gradient(transparent 0 9px,#EAD9C2 9px 10px)}
+  .passport__cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;
+    transition:transform 1s cubic-bezier(.3,.1,.2,1)}
+  .passport.is-open .passport__cover{transform:rotateY(-165deg)}
+  .cover__front,.cover__back{position:absolute;inset:0;border-radius:6px 14px 14px 6px;backface-visibility:hidden}
+  .cover__front{background:linear-gradient(135deg,#7A2E2A,#5B1F1E);color:#E9C87A;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;box-shadow:inset 6px 0 0 rgba(0,0,0,.18), 0 14px 34px rgba(91,31,30,.35)}
+  .cover__back{transform:rotateY(180deg);background:#F6EBDA;box-shadow:inset -6px 0 0 rgba(0,0,0,.06)}
+  .cover__top{font-family:'Quicksand',sans-serif;font-weight:700;font-size:9px;letter-spacing:.18em}
+  .cover__emblem{width:78px;height:78px;border-radius:50%;border:2px solid #E9C87A;display:flex;align-items:center;justify-content:center}
+  .cover__globe{width:54px;height:54px;border-radius:50%;border:2px solid #E9C87A;position:relative;
+    background:
+      linear-gradient(#E9C87A,#E9C87A) center/100% 2px no-repeat,
+      linear-gradient(#E9C87A,#E9C87A) center/2px 100% no-repeat}
+  .cover__globe::before,.cover__globe::after{content:'';position:absolute;inset:-2px 12px;border:2px solid #E9C87A;border-radius:50%}
+  .cover__globe::after{inset:10px -2px}
+  .cover__title{font-family:'Quicksand',sans-serif;font-weight:700;font-size:18px;letter-spacing:.3em;margin-left:.3em}
+  .cover__sub{font-size:7px;letter-spacing:.2em;opacity:.8}
+
+  /* what's revealed inside */
+  .result{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px;gap:2px}
+  .result[hidden]{display:none}
+  .result__stamp{--size:84px;width:var(--size);height:var(--size);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;color:var(--ink);transform:rotate(-8deg);margin-bottom:8px;
+    animation:thud .55s cubic-bezier(.3,1.6,.5,1) .9s both}
+  .result__stamp.stamp--oval{--size:92px;height:70px}
+  .result__stamp img{width:30px;height:20px}
+  .result__stamp b{font-size:10px}
+  .result__kicker{font-size:.72rem;color:var(--grey)}
+  .result__name{font-family:'Quicksand',sans-serif;font-size:1.2rem;color:var(--brown);line-height:1.2}
+  .result__when{font-size:.68rem;line-height:1.35;color:var(--espresso);margin:6px 0 8px;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .result__link{font-family:'Quicksand',sans-serif;font-weight:700;font-size:.78rem;color:#fff;background:var(--terra);
+    padding:5px 12px;border-radius:6px;text-decoration:none}
+  .result__link:hover{background:var(--terra-dark)}
+  @keyframes thud{0%{opacity:0;transform:rotate(-8deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+
+  .spin-actions{text-align:center;margin:28px 0 0}
+  .spin-btn{font-size:1.1rem;padding:14px 30px;border:none;cursor:pointer;border-radius:12px;
+    box-shadow:0 10px 24px rgba(232,85,61,.3)}
+  .spin-btn:disabled{opacity:.6;cursor:wait}
+
+  @media (prefers-reduced-motion: reduce){
+    .passport__cover{transition:none}
+    .result__stamp{animation:none}
+  }
+</style>
