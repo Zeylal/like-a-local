@@ -1,17 +1,22 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { countries } from '../data/countries';
+import SiteNav from '../components/SiteNav.astro';
+import { countries, countryFlags } from '../data/countries';
+import { placesByCountry as buildPlaces } from '../data/places';
 
 const trips = (await getCollection('trips')).sort((a, b) => b.data.order - a.data.order);
+
+// Pins shown on the globe once you click into a country (see src/data/places.ts)
+const placesByCountry = buildPlaces(trips);
 
 const tripCountByCountry = {};
 for (const t of trips) {
   tripCountByCountry[t.data.countryCode] = (tripCountByCountry[t.data.countryCode] ?? 0) + 1;
 }
 
-// Every country with a countries.ts entry lights up on the globe and links
-// to its /countries/<code>/ page — whether or not it has a trip written up.
+// Every country with a countries.ts entry gets a little flag on the globe;
+// clicking it zooms in on that country's places.
 const visited = Object.fromEntries(
   Object.values(countries).map((c) => {
     const tripCount = tripCountByCountry[c.code] ?? 0;
@@ -21,47 +26,32 @@ const visited = Object.fromEntries(
     return [
       c.code,
       {
+        name: c.name,
+        emoji: c.emoji,
         label: parts.join(' · '),
         url: `/countries/${c.code}/`,
+        places: placesByCountry[c.code] ?? [],
+        flag: countryFlags[c.code],
       },
     ];
   })
 );
 ---
 <BaseLayout title="The Local Stop - travel notes by Zeynep" bodyClass="home">
-  <nav class="site-logo wrap">
-    <div class="site-logo__brand">
-      <img src="/Assets/zeytravel-icon.png" alt="">
-      <span>Travel like a local</span>
-    </div>
-    <a class="site-logo__link" href="/about/">About me</a>
-  </nav>
-  <header class="wrap"></header>
+  <SiteNav />
 
-  <section>
-    <div class="wrap meet">
-      <div class="polaroid">
-        <div class="tape"></div>
-        <div class="photo">
-          <img src="/Assets/Zeynep.jpg" alt="Zeynep" loading="lazy">
-        </div>
-      </div>
-      <div>
-        <h2>Meet Zeynep <span>👋</span></h2>
-        <p>
-          I'm a young designer and student with a serious curiosity for the world. I travel to discover more than just famous places: the food people eat, the neighborhoods they call home, the stories behind their cities, and the little everyday moments that make a place feel alive.
-        </p>
-        <a class="read-more" href="/about/">Read more →</a>
-      </div>
-    </div>
-  </section>
-
-  <section>
+  <section id="map">
     <div class="wrap globe-heading"><h2>The map so far <span>🌍</span></h2></div>
     <div class="globe-wrap">
       <div id="globe"></div>
+      <aside class="globe-panel" id="globe-panel" hidden>
+        <button type="button" class="globe-panel__back" id="globe-back">← back to the world</button>
+        <h3 id="globe-panel-title"></h3>
+        <ul class="globe-panel__places" id="globe-panel-places"></ul>
+        <a class="globe-panel__link" id="globe-panel-link" href="#">Read about it →</a>
+      </aside>
     </div>
-    <div class="wrap"><p class="map-note">spin the globe, click a lit-up country…</p></div>
+    <div class="wrap"><p class="map-note">spin the globe, click a little flag to zoom in…</p></div>
   </section>
 
   <div class="ticker" aria-hidden="true">
@@ -70,7 +60,7 @@ const visited = Object.fromEntries(
     <span>✎ notes from the road ✦</span><span>✎ notes from the road ✦</span>
   </div>
 
-  <section class="band-trips">
+  <section class="band-trips" id="trips">
     <div class="wrap">
       <h2>Trips <span>📔</span></h2>
       <div class="cards">
@@ -108,52 +98,8 @@ const visited = Object.fromEntries(
     <p style="margin-top:8px;font-size:.85rem">The Local Stop · made with wanderlust by Zeynep</p>
   </footer>
 
-  <script src="https://unpkg.com/globe.gl@2.46.1/dist/globe.gl.min.js" is:inline></script>
-  <script define:vars={{ visited }}>
-    const el = document.getElementById('globe');
-
-    const world = Globe()(el)
-      .backgroundColor('rgba(0,0,0,0)')
-      .showAtmosphere(true)
-      .atmosphereColor('#5B7FA6')
-      .atmosphereAltitude(0.18)
-      .polygonAltitude(0.01)
-      .polygonCapColor((d) => {
-        const code = d.properties.ADM0_A3;
-        return visited[code] ? '#4C8C3C' : 'rgba(255,255,255,0.25)';
-      })
-      .polygonSideColor(() => 'rgba(46,42,38,0.15)')
-      .polygonStrokeColor(() => '#FAF4EA')
-      .polygonLabel((d) => {
-        const v = visited[d.properties.ADM0_A3];
-        const text = v ? v.label + ' →' : d.properties.NAME;
-        return `<div style="font-family:'Caveat',cursive;font-size:1.15rem;background:#fff;color:#2E2A26;
-                  padding:5px 12px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15)">${text}</div>`;
-      })
-      .onPolygonHover((d) => {
-        el.style.cursor = d && visited[d.properties.ADM0_A3] ? 'pointer' : 'grab';
-      })
-      .onPolygonClick((d) => {
-        const v = d && visited[d.properties.ADM0_A3];
-        if (v) window.location.href = v.url;
-      });
-
-    world.globeMaterial().color.set('#5B7FA6');
-    world.globeMaterial().shininess = 2;
-
-    world.controls().autoRotate = true;
-    world.controls().autoRotateSpeed = 0.6;
-    world.controls().enableZoom = false;
-    el.addEventListener('pointerdown', () => (world.controls().autoRotate = false), { once: true });
-
-    const sizeGlobe = () => world.width(el.clientWidth).height(el.clientHeight);
-    window.addEventListener('resize', sizeGlobe);
-    sizeGlobe();
-
-    fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl/example/datasets/ne_110m_admin_0_countries.geojson')
-      .then((res) => res.json())
-      .then((geo) => {
-        world.polygonsData(geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA'));
-      });
+  <script type="application/json" id="globe-data" set:html={JSON.stringify(visited)}></script>
+  <script>
+    import '../scripts/globe.js';
   </script>
 </BaseLayout>

@@ -427,3 +427,100 @@ export const countries: Record<string, CountryInfo> = {
     ],
   },
 };
+
+// [lat, lng] for every name used in a country's `cities` list above - this
+// is what puts a pin on the home globe when you click into a country. A
+// city without an entry here just doesn't get a pin (e.g. "Italian islands").
+export const cityCoords: Record<string, [number, number]> = {
+  // Italy
+  Rome: [41.9028, 12.4964],
+  Milan: [45.4642, 9.19],
+  Naples: [40.8518, 14.2681],
+  Pompei: [40.7509, 14.4989],
+  // Portugal
+  Lisbon: [38.7223, -9.1393],
+  Porto: [41.1579, -8.6291],
+  // France
+  Paris: [48.8566, 2.3522],
+  Nice: [43.7102, 7.262],
+  Monaco: [43.7384, 7.4246],
+  Nantes: [47.2184, -1.5536],
+  Montpellier: [43.6108, 3.8767],
+  'Mont Saint-Michel': [48.6361, -1.5115],
+  Strasbourg: [48.5734, 7.7521],
+  // Greece
+  Athens: [37.9838, 23.7275],
+  Meteora: [39.7217, 21.6306],
+  Samos: [37.7548, 26.9778],
+  Chalkidiki: [40.3695, 23.2871],
+  // Turkey
+  Istanbul: [41.0082, 28.9784],
+  Antalya: [36.8969, 30.7133],
+  Cappadocia: [38.6431, 34.8289],
+  Izmir: [38.4237, 27.1428],
+  Gaziantep: [37.0662, 37.3833],
+  'Şanlıurfa': [37.1591, 38.7969],
+  Rize: [41.0201, 40.5234],
+  // Norway / Denmark
+  Oslo: [59.9139, 10.7522],
+  Copenhagen: [55.6761, 12.5683],
+  // Egypt / Jordan
+  Cairo: [30.0444, 31.2357],
+  Hurghada: [27.2579, 33.8116],
+  Amman: [31.9454, 35.9284],
+  'Wadi Rum': [29.5759, 35.4208],
+  Petra: [30.3285, 35.4444],
+  // Belgium / Croatia
+  Brussels: [50.8503, 4.3517],
+  Antwerp: [51.2194, 4.4025],
+  Ghent: [51.0543, 3.7174],
+  Split: [43.5081, 16.4402],
+  Dubrovnik: [42.6507, 18.0944],
+  // United States
+  'Los Angeles': [34.0522, -118.2437],
+  'New York': [40.7128, -74.006],
+  'Las Vegas': [36.1699, -115.1398],
+  Orlando: [28.5383, -81.3792],
+  Philadelphia: [39.9526, -75.1652],
+  // Switzerland
+  Zurich: [47.3769, 8.5417],
+  Lausanne: [46.5197, 6.6323],
+  // Africa / Middle East
+  Zanzibar: [-6.1659, 39.2026],
+  'Maasai Mara': [-1.4061, 35.0],
+  Dubai: [25.2048, 55.2708],
+  // Rest of Europe
+  'Luxembourg City': [49.6116, 6.1319],
+  Amsterdam: [52.3676, 4.9041],
+  Vienna: [48.2082, 16.3738],
+  'Kraków': [50.0647, 19.945],
+  Warsaw: [52.2297, 21.0122],
+  Munich: [48.1351, 11.582],
+  Berlin: [52.52, 13.405],
+};
+
+// Where each country's little flag stands on the home globe ([lat, lng],
+// roughly the middle of the mainland) + its 2-letter code for the flag image.
+export const countryFlags: Record<string, { iso2: string; at: [number, number] }> = {
+  ITA: { iso2: 'it', at: [42.8, 12.6] },
+  PRT: { iso2: 'pt', at: [39.6, -8.1] },
+  FRA: { iso2: 'fr', at: [46.6, 2.4] },
+  GRC: { iso2: 'gr', at: [39.3, 22.0] },
+  TUR: { iso2: 'tr', at: [39.0, 34.5] },
+  NOR: { iso2: 'no', at: [61.5, 9.5] },
+  DNK: { iso2: 'dk', at: [56.1, 9.2] },
+  EGY: { iso2: 'eg', at: [26.8, 30.8] },
+  JOR: { iso2: 'jo', at: [31.0, 36.4] },
+  BEL: { iso2: 'be', at: [50.6, 4.6] },
+  HRV: { iso2: 'hr', at: [45.3, 15.9] },
+  USA: { iso2: 'us', at: [39.5, -98.5] },
+  CHE: { iso2: 'ch', at: [46.8, 8.2] },
+  TZA: { iso2: 'tz', at: [-6.4, 34.9] },
+  KEN: { iso2: 'ke', at: [0.2, 37.9] },
+  LUX: { iso2: 'lu', at: [49.8, 6.1] },
+  ARE: { iso2: 'ae', at: [23.9, 54.3] },
+  NLD: { iso2: 'nl', at: [52.2, 5.6] },
+  AUT: { iso2: 'at', at: [47.5, 14.6] },
+  POL: { iso2: 'pl', at: [52.1, 19.4] },
+  DEU: { iso2: 'de', at: [51.2, 10.4] },
+};

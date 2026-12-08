@@ -1,0 +1,212 @@
+// Home page globe: illustrated Earth, little country flags, 3D landmarks,
+// mountains and clouds. Clicking a flag (or a lit country) flies in and
+// shows that country's places. Country data comes from the JSON block
+// #globe-data rendered by src/pages/index.astro.
+import Globe from 'globe.gl';
+import { THREE, LANDMARKS, MOUNTAINS, makeCloud, wrap } from './globe-models.js';
+
+const el = document.getElementById('globe');
+const visited = JSON.parse(document.getElementById('globe-data').textContent);
+
+let focused = null; // ADM0_A3 code of the country we're zoomed into
+let hovered = null;
+
+// Countries are see-through so the illustrated texture shows; the hovered /
+// selected one just gets a soft white glow.
+const capColor = (d) => {
+  const code = d.properties.ADM0_A3;
+  if (code === focused) return 'rgba(255,255,255,0.28)';
+  if (d === hovered && visited[code]) return 'rgba(255,255,255,0.18)';
+  return 'rgba(0,0,0,0)';
+};
+const refreshColors = () => world.polygonCapColor((d) => capColor(d));
+
+const world = Globe()(el)
+  .backgroundColor('rgba(0,0,0,0)')
+  // Illustrated texture made by scripts/make-globe-texture.py
+  .globeImageUrl('/globe/earth-stylized.jpg')
+  .bumpImageUrl('/globe/earth-stylized-bump.jpg')
+  .showAtmosphere(true)
+  .atmosphereColor('#7FC8F8')
+  .atmosphereAltitude(0.18)
+  .polygonsTransitionDuration(250)
+  .polygonAltitude(0.004)
+  .polygonCapColor(capColor)
+  .polygonSideColor(() => 'rgba(0,0,0,0)')
+  .polygonStrokeColor(() => 'rgba(255,255,255,0.45)')
+  .polygonLabel((d) => {
+    const v = visited[d.properties.ADM0_A3];
+    return pill(v ? v.label : d.properties.NAME);
+  })
+  .onPolygonHover((d) => {
+    hovered = d;
+    refreshColors();
+    el.style.cursor = d && visited[d.properties.ADM0_A3] ? 'pointer' : 'grab';
+  })
+  .onPolygonClick((d) => {
+    const code = d && d.properties.ADM0_A3;
+    if (code && visited[code]) focusCountry(code, d);
+  })
+  .htmlElement((p) => {
+    if (p.kind === 'flag') {
+      const flag = document.createElement('button');
+      flag.type = 'button';
+      flag.className = 'globe-flag';
+      flag.setAttribute('aria-label', `Zoom in on ${p.name}`);
+      flag.innerHTML = `<img src="https://flagcdn.com/w40/${p.iso2}.png" alt="" loading="lazy">
+        <span class="globe-flag__label">${p.label}</span>`;
+      flag.addEventListener('click', () => focusCountry(p.code));
+      return flag;
+    }
+    const pin = document.createElement(p.url ? 'a' : 'div');
+    pin.className = p.crowded ? 'globe-pin globe-pin--crowded' : 'globe-pin';
+    if (p.url) pin.href = p.url;
+    pin.title = p.trip ? `${p.name} · ${p.trip}` : p.name;
+    pin.innerHTML = `<span class="globe-pin__emoji">${p.emoji}</span><span class="globe-pin__name">${p.name}</span>`;
+    return pin;
+  });
+
+function pill(text) {
+  return `<div style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:.95rem;background:#fff;color:#6E4A3A;
+            padding:5px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(31,95,146,.25)">${text}</div>`;
+}
+
+world.globeMaterial().bumpScale = 1;
+world.globeMaterial().shininess = 6;
+
+// ---------------- 3D landmarks + mountains ----------------
+// Models shrink as you zoom in so they stay cute instead of covering a country.
+const BASE = 9; // globe radius is 100
+const zoomScale = (alt) => 0.3 + 0.7 * Math.min(1, Math.max(0, (alt - 0.3) / 2.2));
+const objects = [...LANDMARKS, ...MOUNTAINS.map((m) => ({ ...m, base: 6 }))];
+
+world
+  .objectsData(objects)
+  .objectLat('lat')
+  .objectLng('lng')
+  .objectAltitude(0.004)
+  .objectThreeObject((d) => {
+    const obj = wrap(d.build(), (d.base ?? BASE) * d.size * zoomScale(2.5));
+    if (d.seed !== undefined) obj.userData.inner.children[0].rotation.y = d.seed; // vary mountain angles
+    d.__obj = obj;
+    return obj;
+  })
+  .objectLabel((d) => (d.name === 'mountain' ? null : pill(`${d.name} · ${d.place}`)))
+  .onObjectHover((d) => {
+    el.style.cursor = d && d.country && visited[d.country] ? 'pointer' : 'grab';
+  })
+  .onObjectClick((d) => {
+    if (d.country && visited[d.country]) focusCountry(d.country);
+  });
+
+// ---------------- clouds ----------------
+const clouds = new THREE.Group();
+const CLOUD_SPOTS = [[55, -30], [10, -140], [-35, 20], [20, 160], [62, 100], [-10, 80], [35, -60], [-50, -100], [5, 0], [45, 60]];
+CLOUD_SPOTS.forEach(([lat, lng], i) => {
+  const c = makeCloud();
+  const p = world.getCoords(lat, lng, 0.12);
+  c.position.set(p.x, p.y, p.z);
+  c.lookAt(0, 0, 0);
+  c.scale.setScalar(7 + 2 * (i % 3));
+  clouds.add(c);
+});
+world.scene().add(clouds);
+(function drift() {
+  clouds.rotation.y += 0.0003;
+  requestAnimationFrame(drift);
+})();
+
+world.onZoom(({ altitude }) => {
+  const s = zoomScale(altitude);
+  objects.forEach((d) => d.__obj && d.__obj.userData.inner.scale.setScalar((d.base ?? BASE) * d.size * s));
+  // clouds fade away as you fly in
+  const o = Math.min(0.92, Math.max(0, (altitude - 0.9) / 0.8));
+  clouds.visible = o > 0.01;
+  clouds.children.forEach((c) => (c.userData.material.opacity = o));
+});
+
+// ---------------- flags + zoom into a country ----------------
+const panel = document.getElementById('globe-panel');
+const panelTitle = document.getElementById('globe-panel-title');
+const panelPlaces = document.getElementById('globe-panel-places');
+const panelLink = document.getElementById('globe-panel-link');
+let worldView = null;
+
+const flags = Object.entries(visited)
+  .filter(([, v]) => v.flag)
+  .map(([code, v]) => ({
+    kind: 'flag', code, name: v.name, label: v.label, iso2: v.flag.iso2, lat: v.flag.at[0], lng: v.flag.at[1],
+  }));
+world.htmlLat((d) => d.lat).htmlLng((d) => d.lng).htmlAltitude(0.004).htmlElementsData(flags);
+
+const bbox = (pts) => {
+  const lats = pts.map((p) => p[1]);
+  const lngs = pts.map((p) => p[0]);
+  return { minLat: Math.min(...lats), maxLat: Math.max(...lats), minLng: Math.min(...lngs), maxLng: Math.max(...lngs) };
+};
+const polygonPoints = (feature) => {
+  const g = feature.geometry;
+  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  // Biggest ring only, so far-off islands/territories don't skew the view
+  return polys.map((poly) => poly[0]).sort((a, b) => b.length - a.length)[0];
+};
+
+function focusCountry(code, feature) {
+  const v = visited[code];
+  feature = feature || world.polygonsData().find((f) => f.properties.ADM0_A3 === code);
+  if (!worldView) worldView = world.pointOfView();
+  focused = code;
+  world.controls().autoRotate = false;
+
+  // Frame the pinned places if there are any, otherwise the country shape
+  const pts = v.places.length
+    ? v.places.map((p) => [p.lng, p.lat])
+    : feature ? polygonPoints(feature) : [[v.flag.at[1], v.flag.at[0]]];
+  const b = bbox(pts);
+  const lat = (b.minLat + b.maxLat) / 2;
+  const lng = (b.minLng + b.maxLng) / 2;
+  const span = Math.max(b.maxLat - b.minLat, (b.maxLng - b.minLng) * Math.cos((lat * Math.PI) / 180));
+  // Higher = further away. Keep some breathing room around the country.
+  const altitude = Math.min(2, Math.max(0.45, span / 18 + 0.3));
+  world.pointOfView({ lat, lng, altitude }, 1400);
+
+  world.htmlElementsData(v.places);
+  refreshColors();
+
+  panelTitle.textContent = `${v.emoji} ${v.name}`;
+  panelPlaces.innerHTML = v.places.length
+    ? v.places.map((p) => `<li>${p.emoji} ${p.url ? `<a href="${p.url}">${p.name}</a>` : p.name}</li>`).join('')
+    : '<li class="globe-panel__empty">No places pinned yet…</li>';
+  panelLink.href = v.url;
+  panelLink.textContent = `Read about ${v.name} →`;
+  panel.hidden = false;
+}
+
+function unfocus() {
+  focused = null;
+  world.htmlElementsData(flags);
+  refreshColors();
+  panel.hidden = true;
+  if (worldView) world.pointOfView(worldView, 1200);
+}
+document.getElementById('globe-back').addEventListener('click', unfocus);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && focused) unfocus();
+});
+
+// ---------------- camera + data ----------------
+world.controls().autoRotate = true;
+world.controls().autoRotateSpeed = 0.6;
+world.controls().enableZoom = false;
+el.addEventListener('pointerdown', () => (world.controls().autoRotate = false), { once: true });
+
+const sizeGlobe = () => world.width(el.clientWidth).height(el.clientHeight);
+window.addEventListener('resize', sizeGlobe);
+sizeGlobe();
+
+fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl/example/datasets/ne_110m_admin_0_countries.geojson')
+  .then((res) => res.json())
+  .then((geo) => world.polygonsData(geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA')));
+
+// exposed for debugging in the browser console
+window.__world = world;
