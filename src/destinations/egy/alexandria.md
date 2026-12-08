@@ -13,7 +13,7 @@ intro:
 visits:
 - when: 3-4 December 2026
   duration: 1 night
-  with: 'TODO: Did you go on this trip yourself, with your mum? The plan reads like a guide written for her - tell me, so I do not claim visits that were not yours.'
+  with: my mum
 glance:
   days: 'TODO: was one night enough?'
   transport: Coach from Cairo airport (Super Jet or Go Bus); Uber or taxi in town; first-class train on to Cairo.

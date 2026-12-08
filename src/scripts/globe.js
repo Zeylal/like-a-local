@@ -35,7 +35,14 @@ const world = Globe()(el)
   .polygonAltitude(0.004)
   .polygonCapColor(capColor)
   .polygonSideColor(() => 'rgba(0,0,0,0)')
-  .polygonStrokeColor(() => 'rgba(255,255,255,0.45)')
+  // borders are drawn by the paths layer below (thick lines); polygons only handle hover/click
+  .polygonStrokeColor(() => false)
+  .pathPointLat((p) => p[1])
+  .pathPointLng((p) => p[0])
+  .pathPointAlt(0.005)
+  .pathStroke(1.5) // in screen pixels, so borders stay readable at every zoom
+  .pathColor(() => 'rgba(255,255,255,0.9)')
+  .pathTransitionDuration(0)
   .polygonLabel((d) => {
     const v = visited[d.properties.ADM0_A3];
     return pill(v ? v.label : d.properties.NAME);
@@ -264,7 +271,15 @@ sizeGlobe();
 
 fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl/example/datasets/ne_110m_admin_0_countries.geojson')
   .then((res) => res.json())
-  .then((geo) => world.polygonsData(geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA')));
+  .then((geo) => {
+    const features = geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA');
+    world.polygonsData(features);
+    // every country outline (outer rings) as a thick line
+    const rings = features.flatMap((f) =>
+      f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((poly) => poly[0])
+    );
+    world.pathsData(rings);
+  });
 
 // exposed for debugging in the browser console
 window.__world = world;

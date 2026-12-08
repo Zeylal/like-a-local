@@ -13,7 +13,7 @@ intro:
 visits:
 - when: 4-6 December 2026
   duration: 2 nights in Zamalek
-  with: 'TODO: Did you go on this trip yourself, with your mum? Tell me before this guide is published.'
+  with: my mum
 glance:
   days: 'TODO: how many days would you give Cairo?'
   transport: Uber or Careem between neighbourhoods; first-class train from Alexandria.
