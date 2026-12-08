@@ -251,6 +251,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------------- camera + data ----------------
+// starting distance (globe.gl default is 2.5): a little closer on wide screens
+world.pointOfView({ altitude: el.clientWidth < 700 ? 2.5 : 2.1 });
 world.controls().autoRotate = true;
 world.controls().autoRotateSpeed = 0.6;
 world.controls().enableZoom = false;

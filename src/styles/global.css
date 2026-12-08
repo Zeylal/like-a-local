@@ -78,7 +78,7 @@ h2 span{font-size:1.4rem}
 /* home globe — sized relative to the viewport, not the .wrap column */
 .globe-heading{margin-bottom:-60px}
 .globe-heading h2{margin-bottom:0}
-.globe-wrap{position:relative;width:85vw;max-width:1700px;margin:0 auto}
+.globe-wrap{position:relative;width:85vw;max-width:1700px;margin:-9vw auto 0}
 #globe{width:100%;aspect-ratio:1;cursor:grab;z-index:0}
 /* soft edges so the zoomed-in map doesn't end in a hard rectangle */
 #globe{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
