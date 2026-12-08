@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import CityIntro from '../../components/CityIntro.astro';
 import HighlightsCarousel from '../../components/HighlightsCarousel.astro';
 import BookingAccordion from '../../components/BookingAccordion.astro';
@@ -29,12 +30,13 @@ const navItems = [
 ];
 ---
 <BaseLayout title={`${data.title} - like a local`} bodyClass="trip">
+  <SiteNav />
   <Fragment slot="head">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   </Fragment>
 
   <div class="wrap">
-    <a class="back" href="/">← back to all trips</a>
+    <a class="back" href="/">‹ back to all trips</a>
   </div>
 
   <TripNav items={navItems} />
@@ -134,7 +136,7 @@ const navItems = [
 
   <footer class="wrap">
     <span class="hand">andiamo ✧</span>
-    <p style="margin-top:8px;font-size:.85rem"><a href="/" style="color:var(--terra)">← all trips</a></p>
+    <p style="margin-top:8px;font-size:.85rem"><a href="/" >‹ all trips</a></p>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" is:inline></script>
@@ -152,7 +154,7 @@ const navItems = [
     pins.forEach((p) => {
       L.marker(p.c, { icon: pin(p.e) })
         .addTo(map)
-        .bindPopup(`<span style="font-family:Caveat,cursive;font-size:1.15rem">${p.n}</span>`);
+        .bindPopup(`<span style="font-family:Quicksand,sans-serif;font-weight:700">${p.n}</span>`);
     });
   </script>
 </BaseLayout>

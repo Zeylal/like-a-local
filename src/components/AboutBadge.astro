@@ -1,0 +1,25 @@
+---
+// Little polaroid of Zeynep pinned to the corner of the page. Click it for
+// the About page; the ✕ hides it (remembered in localStorage).
+---
+<aside class="about-badge" id="about-badge" hidden>
+  <button type="button" class="about-badge__close" aria-label="Close">✕</button>
+  <a class="about-badge__card" href="/about/">
+    <img src="/Assets/Zeynep.jpg" alt="Zeynep">
+    <span class="about-badge__hi">Hi, I'm Zeynep 👋</span>
+    <span class="about-badge__text">
+      Turkish-raised, Paris-based traveler. I go for the food, the neighborhoods and everyday life - slow, curious, a little off-itinerary.
+    </span>
+    <span class="about-badge__more">More about me ›</span>
+  </a>
+</aside>
+
+<script>
+  const KEY = 'about-badge-closed';
+  const badge = document.getElementById('about-badge');
+  if (badge && !localStorage.getItem(KEY)) badge.hidden = false;
+  badge?.querySelector('.about-badge__close')?.addEventListener('click', () => {
+    badge.hidden = true;
+    localStorage.setItem(KEY, '1');
+  });
+</script>

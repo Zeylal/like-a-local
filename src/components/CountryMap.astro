@@ -1,0 +1,118 @@
+---
+// Illustrated country map for the country pages (the peach "route" panel):
+// white country shape, a dashed route through the cities on the list,
+// emoji pins for trip stops, and round photos floating around it.
+// Drawn as an SVG at build time from src/data/country-shapes.json
+// (Natural Earth 1:50m, only the countries on the site).
+import shapes from '../data/country-shapes.json';
+import type { Place } from '../data/places';
+
+interface Props {
+  code: string;
+  places: Place[];
+  photos: string[];
+}
+const { code, places, photos } = Astro.props;
+
+const rings: [number, number][][] = (shapes as Record<string, [number, number][][]>)[code] ?? [];
+const W = 600, H = 480, PAD = 46;
+
+// Simple equirectangular projection, squashed by cos(latitude) so shapes
+// don't look stretched, then fitted into the viewBox.
+const allPts = [...rings.flat(), ...places.map((p) => [p.lng, p.lat] as [number, number])];
+const midLat = allPts.length ? (Math.min(...allPts.map((p) => p[1])) + Math.max(...allPts.map((p) => p[1]))) / 2 : 0;
+const k = Math.cos((midLat * Math.PI) / 180);
+const raw = (lng: number, lat: number) => [lng * k, -lat];
+const xs = allPts.map((p) => raw(p[0], p[1])[0]);
+const ys = allPts.map((p) => raw(p[0], p[1])[1]);
+const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+const scale = Math.min((W - PAD * 2) / (maxX - minX || 1), (H - PAD * 2) / (maxY - minY || 1));
+const offX = (W - (maxX - minX) * scale) / 2, offY = (H - (maxY - minY) * scale) / 2;
+const proj = (lng: number, lat: number) => {
+  const [x, y] = raw(lng, lat);
+  return [offX + (x - minX) * scale, offY + (y - minY) * scale];
+};
+
+const shapePath = rings
+  .map((r) => 'M' + r.map(([lng, lat]) => proj(lng, lat).map((v) => v.toFixed(1)).join(',')).join('L') + 'Z')
+  .join('');
+
+// Route: nearest-neighbour walk through the cities, starting with the first one listed
+const cities = places.filter((p) => p.isCity);
+const route: Place[] = [];
+if (cities.length) {
+  const left = [...cities];
+  route.push(left.shift()!);
+  while (left.length) {
+    const last = route[route.length - 1];
+    left.sort((a, b) => Math.hypot(a.lat - last.lat, a.lng - last.lng) - Math.hypot(b.lat - last.lat, b.lng - last.lng));
+    route.push(left.shift()!);
+  }
+}
+// Gently curved dashed line between consecutive stops
+const routePath = route
+  .map((p, i) => {
+    const [x, y] = proj(p.lng, p.lat);
+    if (i === 0) return `M${x.toFixed(1)},${y.toFixed(1)}`;
+    const [px, py] = proj(route[i - 1].lng, route[i - 1].lat);
+    const cx = (px + x) / 2 + (y - py) * 0.15, cy = (py + y) / 2 - (x - px) * 0.15;
+    return `Q${cx.toFixed(1)},${cy.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`;
+  })
+  .join(' ');
+
+// City labels: try the right side, then the left; skip a label that would
+// still overlap one already placed (the dot stays, name shows on hover).
+const placed: { x1: number; x2: number; y1: number; y2: number }[] = [];
+const hits = (r: (typeof placed)[number]) => placed.some((q) => r.x1 < q.x2 && r.x2 > q.x1 && r.y1 < q.y2 && r.y2 > q.y1);
+const cityDots = route.map((p) => {
+  const [x, y] = proj(p.lng, p.lat);
+  const label = p.cityName ?? p.name;
+  const w = label.length * 7.6;
+  const right = { x1: x + 10, x2: x + 12 + w, y1: y - 24, y2: y - 4 };
+  const left = { x1: x - 12 - w, x2: x - 10, y1: y - 24, y2: y - 4 };
+  const order = x > W - 140 ? [left, right] : [right, left];
+  const spot = order.find((r) => !hits(r));
+  if (spot) placed.push(spot);
+  return { ...p, label, x, y, labelLeft: spot === left, showLabel: !!spot };
+});
+const tripPins = places
+  .filter((p) => !p.isCity)
+  .map((p) => {
+    const [x, y] = proj(p.lng, p.lat);
+    return { ...p, x, y };
+  });
+
+const SLOTS = ['tl', 'tr', 'br', 'bl'];
+const circles = photos.slice(0, 4).map((src, i) => ({ src, slot: SLOTS[i] }));
+---
+<div class="country-map">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of the places on the list">
+    <defs>
+      <filter id={`shadow-${code}`} x="-10%" y="-10%" width="120%" height="120%">
+        <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#C9925A" flood-opacity=".25" />
+      </filter>
+    </defs>
+    <path d={shapePath} class="country-map__shape" filter={`url(#shadow-${code})`} />
+    {route.length > 1 && <path d={routePath} class="country-map__route" />}
+    {tripPins.map((p) => (
+      <a href={p.url}>
+        <title>{p.name}{p.trip ? ` · ${p.trip}` : ''}</title>
+        <text x={p.x} y={p.y} class="country-map__emoji">{p.emoji}</text>
+      </a>
+    ))}
+    {cityDots.map((p) => (
+      <g class="country-map__city">
+        <title>{p.label}</title>
+        <circle cx={p.x} cy={p.y} r="7" />
+        {p.showLabel && <text
+          x={p.labelLeft ? p.x - 12 : p.x + 12}
+          y={p.y - 9}
+          text-anchor={p.labelLeft ? 'end' : 'start'}
+        >{p.label}</text>}
+      </g>
+    ))}
+  </svg>
+  {circles.map((c) => (
+    <img class={`country-map__photo country-map__photo--${c.slot}`} src={c.src} alt="" loading="lazy" />
+  ))}
+</div>

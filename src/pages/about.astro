@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
 ---
-<BaseLayout title="About Zeynep - The Local Stop" bodyClass="trip">
+<BaseLayout title="About Zeynep - The Local Stop" bodyClass="trip" aboutBadge={false}>
+  <SiteNav />
   <div class="wrap">
-    <a class="back" href="/">← back to the map</a>
+    <a class="back" href="/">‹ back to the map</a>
   </div>
 
   <header class="wrap">
@@ -35,6 +37,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <footer class="wrap">
     <span class="hand">à bientôt, quelque part ✧</span>
-    <p style="margin-top:8px;font-size:.85rem"><a href="/" style="color:var(--terra)">← back to the map</a></p>
+    <p style="margin-top:8px;font-size:.85rem"><a href="/#map">‹ back to the map</a></p>
   </footer>
 </BaseLayout>

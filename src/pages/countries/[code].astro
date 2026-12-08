@@ -1,8 +1,10 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CityIntro from '../../components/CityIntro.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import CountryMap from '../../components/CountryMap.astro';
 import { countries } from '../../data/countries';
+import { placesByCountry } from '../../data/places';
 
 export async function getStaticPaths() {
   return Object.keys(countries).map((code) => ({ params: { code } }));
@@ -11,114 +13,195 @@ export async function getStaticPaths() {
 const { code } = Astro.params;
 const country = countries[code];
 
-const trips = (await getCollection('trips'))
-  .filter((t) => t.data.countryCode === code)
-  .sort((a, b) => b.data.order - a.data.order);
+const allTrips = await getCollection('trips');
+const trips = allTrips.filter((t) => t.data.countryCode === code).sort((a, b) => b.data.order - a.data.order);
+const places = placesByCountry(allTrips)[code] ?? [];
 
-// Optional richer write-up — src/countries/<code>.md — replaces the short
-// intro when present (see src/content.config.ts for the schema).
+// Optional richer write-up — src/countries/<code>.md (see src/content.config.ts).
 // The glob loader lowercases ids from filenames, so TUR.md -> id "tur".
 const story = await getEntry('countryStories', code.toLowerCase());
 const StoryContent = story ? (await render(story)).Content : null;
+
+// ---- "About" block ----
+const subtitle = story?.data.tagline ?? country.tags.filter((t) => t !== country.name).join(' · ');
+const introParas = country.intro.length ? country.intro : (trips[0]?.data.about ?? []).slice(0, 2);
+const cityCount = country.cities?.length ?? 0;
+const flight = country.travelTimeFromFrance?.match(/(\d+h\d*)/)?.[1];
+const stats = [
+  { v: String(cityCount), k: cityCount === 1 ? 'place on my list' : 'places on my list' },
+  { v: trips.length ? String(trips.length) : 'soon', k: trips.length === 1 ? 'trip written up' : 'trips written up' },
+  code === 'FRA'
+    ? { v: 'home', k: 'no flight needed' }
+    : flight
+      ? { v: flight, k: 'from Paris' }
+      : { v: String(places.length), k: 'pins on the map' },
+];
+
+// ---- photos floating around the map ----
+const photos = [
+  ...new Set(
+    [country.heroImage, ...trips.flatMap((t) => [t.data.heroImage, t.data.image])].filter(Boolean) as string[]
+  ),
+];
+const tripStops = places.filter((p) => !p.isCity).length;
 ---
-<BaseLayout title={`Visiting ${country.name} - The Local Stop`} bodyClass="trip">
-  <div class="wrap">
-    <a class="back" href="/">← back to the map</a>
-  </div>
+<BaseLayout title={`Visiting ${country.name} - The Local Stop`} bodyClass="trip country">
+  <SiteNav />
+  <div class="page">
+    <a class="back" href="/#map">‹ back to the map</a>
 
-  <header class="wrap">
-    <span class="when">{country.tags.join(', ')}</span>
-    <h1>Visiting {country.name} {country.emoji}</h1>
-  </header>
-
-  {country.intro && country.intro.length > 0 && (
-    <CityIntro
-      about={country.intro}
-      heroImage={country.heroImage}
-      hotspots={[]}
-      heading={`About ${country.name} ${country.emoji}`}
-    />
-  )}
-
-  {StoryContent && (
-    <div class="wrap story">
-      <StoryContent />
-    </div>
-  )}
-
-  <div class="wrap">
-    <div class="facts">
-      <div class="fact"><div class="k">Visa</div><div class="v">{country.visa}</div></div>
-      <div class="fact"><div class="k">When to go</div><div class="v">{country.whenToGo}</div></div>
-      {country.travelTimeFromFrance && (
-        <div class="fact"><div class="k">From France</div><div class="v">{country.travelTimeFromFrance}</div></div>
-      )}
-    </div>
-  </div>
-
-  {country.regions && country.regions.length > 0 && (
-    <div class="wrap">
-      <h2>Regions on the radar <span>🧭</span></h2>
-      <div class="city-chips">
-        {country.regions.map((region) => <span class="city-chip city-chip--region">{region}</span>)}
-      </div>
-    </div>
-  )}
-
-  {country.cities && country.cities.length > 0 && (
-    <div class="wrap">
-      <h2>Cities on the radar <span>📍</span></h2>
-      <div class="city-chips">
-        {country.cities.map((city) => <span class="city-chip">{city}</span>)}
-      </div>
-    </div>
-  )}
-
-  <section>
-    <div class="wrap">
-      <h2>Recent entries <span>📔</span></h2>
-      {trips.length > 0 ? (
-        <div class="cards">
-          {trips.map((trip) => (
-            <a class="polaroid" href={`/trips/${trip.id}/`}>
-              <div class="tape"></div>
-              <div class="photo">
-                <img src={trip.data.image} alt={`${trip.data.title} placeholder photo`} loading="lazy">
-                <span class="stamp">{trip.data.stamp}</span>
-              </div>
-              <h3>{trip.data.title}</h3>
-              <p>{trip.data.teaser}</p>
-              <span class="badge">{trip.data.badge}</span>
-            </a>
-          ))}
+    <!-- About -->
+    <section class="c-section">
+      <h1 class="c-title">About {country.name} <span class="c-flag">{country.emoji}</span></h1>
+      <div class="c-about">
+        <div class="c-about__text">
+          {subtitle && <h3 class="c-subtitle">{subtitle}</h3>}
+          {introParas.map((p) => <p>{p}</p>)}
         </div>
-      ) : (
-        <p class="no-entries">Nothing written up here yet - {country.name} is on the list. Check back soon ✧</p>
-      )}
-    </div>
-  </section>
-
-  {story?.data.tagline && (
-    <section class="band-trips">
-      <div class="wrap country-stats">
-        <h2>{country.name} <span>{country.emoji}</span></h2>
-        <p class="country-stats__tagline">{story.data.tagline}</p>
-        {story.data.cityStats && story.data.cityStats.length > 0 && (
-          <div class="country-stats__grid">
-            {story.data.cityStats.map((c) => (
-              <div class="country-stats__city">
-                <h3>{c.name}</h3>
-                <p>{c.stats}</p>
+        <div class="c-about__media">
+          {country.heroImage && <img class="c-about__photo" src={country.heroImage} alt={country.name} />}
+          <div class="stat-row">
+            {stats.map((s, i) => (
+              <div class={`stat stat--${i % 2 ? 'pink' : 'sand'}`}>
+                <b>{s.v}</b><span>{s.k}</span>
               </div>
             ))}
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map / route -->
+    <section class="c-panel">
+      <div class="c-panel__text">
+        <h2 class="c-panel__title">On the map</h2>
+        <h3 class="c-subtitle">Every place on my {country.name} list</h3>
+        <p>
+          The red dots are the cities I've been to or have lined up, joined into one loose route. The little
+          icons are stops from the trips I've written up - tap one to jump into that trip.
+        </p>
+        {country.regions && country.regions.length > 0 && (
+          <div class="chips">
+            {country.regions.map((r) => <span class="chip">{r}</span>)}
+          </div>
+        )}
+        <div class="stat-row stat-row--small">
+          <div class="stat stat--sand"><b>{cityCount}</b><span>{cityCount === 1 ? 'city' : 'cities'}</span></div>
+          <div class="stat stat--sand"><b>{tripStops}</b><span>trip stops</span></div>
+        </div>
+      </div>
+      <CountryMap code={code} places={places} photos={photos} />
+    </section>
+
+    <!-- Trips carousel -->
+    <section class="c-section">
+      <h2 class="c-title">Trips in {country.name}</h2>
+      <div class="program" data-program>
+        <div class="program__intro">
+          <h3 class="c-subtitle">
+            {trips.length ? `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'} written up, with more on the way` : 'Nothing written up here yet'}
+          </h3>
+          <p>
+            {trips.length
+              ? 'Each trip has the full story: the day-by-day, where we ate, what it cost and the photos. Flip through them here.'
+              : `${country.name} is on the list. Check back soon - the first trip is being planned.`}
+          </p>
+          {trips.length > 1 && (
+            <div class="pager">
+              <button type="button" class="pager__btn" data-prev aria-label="Previous trip">‹</button>
+              <span class="pager__count"><b data-current>1</b>/<span>{trips.length}</span></span>
+              <button type="button" class="pager__btn" data-next aria-label="Next trip">›</button>
+            </div>
+          )}
+        </div>
+        <div class="program__slides">
+          {trips.length ? trips.map((trip, i) => (
+            <article class="program__card" data-slide hidden={i !== 0}>
+              <div class="program__info">
+                <div class="program__head">
+                  <div class="program__date">
+                    <small>{trip.data.dates}</small>
+                    <b>{trip.data.title}</b>
+                  </div>
+                  <div class="program__icon">{trip.data.emoji}</div>
+                </div>
+                <div class="program__body">
+                  <h4>{trip.data.subtitle}</h4>
+                  <p>{trip.data.teaser}</p>
+                  <a class="btn" href={`/trips/${trip.id}/`}>Read the trip ›</a>
+                </div>
+                <div class="program__stats">
+                  <div><b>{trip.data.pins.length}</b><span>stops on the map</span></div>
+                  <div><b>{trip.data.stamp}</b><span>{trip.data.badge}</span></div>
+                </div>
+              </div>
+              <img class="program__photo" src={trip.data.heroImage ?? trip.data.image} alt={trip.data.title} loading="lazy" />
+            </article>
+          )) : (
+            <article class="program__card program__card--empty">
+              <div class="program__info">
+                <div class="program__body">
+                  <h4>Coming soon</h4>
+                  <p>This space is waiting for the first {country.name} trip. Where to first?</p>
+                </div>
+              </div>
+              {country.heroImage && <img class="program__photo" src={country.heroImage} alt="" loading="lazy" />}
+            </article>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {StoryContent && (
+      <section class="c-section">
+        <h2 class="c-title">My notes on {country.name}</h2>
+        <div class="story c-story">
+          <StoryContent />
+        </div>
+      </section>
+    )}
+
+    {story?.data.cityStats && story.data.cityStats.length > 0 && (
+      <section class="c-section">
+        <div class="stat-row stat-row--cities">
+          {story.data.cityStats.map((c, i) => (
+            <div class={`stat stat--${i % 2 ? 'pink' : 'sand'}`}><b>{c.name}</b><span>{c.stats}</span></div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Practical info -->
+    <section class="c-section">
+      <h2 class="c-title">Good to know</h2>
+      <div class="info-grid">
+        <div class="info-card"><span class="info-card__icon">🛂</span><h4>Visa</h4><p>{country.visa}</p></div>
+        <div class="info-card"><span class="info-card__icon">☀️</span><h4>When to go</h4><p>{country.whenToGo}</p></div>
+        {country.travelTimeFromFrance && (
+          <div class="info-card"><span class="info-card__icon">✈️</span><h4>Getting there</h4><p>{country.travelTimeFromFrance}</p></div>
         )}
       </div>
     </section>
-  )}
+  </div>
 
-  <footer class="wrap">
-    <span class="hand">à bientôt, {country.name} ✧</span>
-    <p style="margin-top:8px;font-size:.85rem"><a href="/" style="color:var(--terra)">← back to the map</a></p>
+  <footer class="site-footer">
+    <span>à bientôt, {country.name} ✧</span>
+    <a href="/#map">‹ back to the map</a>
   </footer>
+
+  <script>
+    // "Travel program" style pager: one trip card at a time, ‹ 1/N ›
+    document.querySelectorAll<HTMLElement>('[data-program]').forEach((root) => {
+      const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+      const current = root.querySelector('[data-current]');
+      let i = 0;
+      const show = (n: number) => {
+        i = (n + slides.length) % slides.length;
+        slides.forEach((s, j) => (s.hidden = j !== i));
+        if (current) current.textContent = String(i + 1);
+      };
+      root.querySelector('[data-prev]')?.addEventListener('click', () => show(i - 1));
+      root.querySelector('[data-next]')?.addEventListener('click', () => show(i + 1));
+    });
+  </script>
 </BaseLayout>
