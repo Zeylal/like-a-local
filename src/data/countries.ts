@@ -498,6 +498,18 @@ export const countries: Record<string, CountryInfo> = {
     cities: ['London'],
     heroImage: 'https://picsum.photos/seed/london-hero/1600/800',
   },
+  CYP: {
+    code: 'CYP',
+    name: 'Cyprus',
+    emoji: '🇨🇾',
+    tags: ['Island', 'Beaches', 'History', 'Cyprus'],
+    travelTimeFromFrance: 'Paris → Larnaca, about 4h direct.',
+    visa: '<b>EU passports:</b> no visa - Cyprus is in the EU but not in Schengen, so bring a passport or ID card.<br><b>Turkish passport (mine):</b> VERIFY: the Republic of Cyprus requires a visa for Turkish passports (a valid multiple-entry Schengen visa may be accepted for short stays); Northern Cyprus can be entered with a Turkish ID card.',
+    whenToGo: 'April–June or September–October; July and August are very hot.',
+    intro: [],
+    cities: [],
+    heroImage: 'https://picsum.photos/seed/cyprus-hero/1600/800',
+  },
 };
 
 // [lat, lng] for every name used in a country's `cities` list above - this
@@ -609,4 +621,5 @@ export const countryFlags: Record<string, { iso2: string; at: [number, number] }
   THA: { iso2: 'th', at: [15.5, 101.0] },
   MCO: { iso2: 'mc', at: [43.74, 7.42] },
   GBR: { iso2: 'gb', at: [52.6, -1.6] },
+  CYP: { iso2: 'cy', at: [35.0, 33.2] },
 };
