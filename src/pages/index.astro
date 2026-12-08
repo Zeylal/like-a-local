@@ -19,6 +19,9 @@ for (const t of trips) {
 
 // Every country with a countries.ts entry gets a little flag on the globe;
 // clicking it zooms in on that country's places.
+// "x/195 countries and counting" under the globe (193 UN members + 2 observer states)
+const WORLD_COUNTRIES = 195;
+const seen = Object.keys(countries).length;
 const visited = Object.fromEntries(
   Object.values(countries).map((c) => {
     const tripCount = tripCountByCountry[c.code] ?? 0;
@@ -61,7 +64,16 @@ const visited = Object.fromEntries(
         <a class="globe-panel__link" id="globe-panel-link" href="#">Read about it →</a>
       </aside>
     </div>
-    <div class="wrap"><p class="map-note">spin the globe, click a little flag to zoom in…</p></div>
+    <div class="wrap">
+      <div class="country-count">
+        <p class="country-count__num"><b>{seen}</b>/<span>{WORLD_COUNTRIES}</span></p>
+        <p class="country-count__label">countries and counting ✈</p>
+        <div class="country-count__bar" role="img" aria-label={`${seen} of ${WORLD_COUNTRIES} countries visited`}>
+          <span style={`width:${((seen / WORLD_COUNTRIES) * 100).toFixed(1)}%`}></span>
+        </div>
+      </div>
+      <p class="map-note">spin the globe, click a little flag to zoom in…</p>
+    </div>
   </section>
 
   <div class="ticker" aria-hidden="true">
