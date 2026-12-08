@@ -10,6 +10,7 @@ image: "/Assets/Italy/Bari/polignano.jpeg"
 heroImage: "/Assets/Italy/Bari/puglia.jpg"
 order: 200
 countryCode: "ITA"
+destinations: ["ita/puglia"]
 coords: [40.9, 17.15]
 pins:
   - { n: "Polignano a Mare", c: [40.9959, 17.2202], e: "🏖️" }

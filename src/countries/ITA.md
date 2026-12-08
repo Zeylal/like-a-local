@@ -17,8 +17,8 @@ beforeYouGo:
   visa:
   - for: EU passport holders
     text: No visa - Italy is in the Schengen Area, a passport or national ID card is enough.
-  - for: Turkish passport holders
-    text: A Schengen visa is needed before you travel.
+  - for: Turkish passport (mine)
+    text: Schengen visa needed before travel - unless you hold a residence permit from a Schengen country (e.g. a French titre de séjour), which covers short trips.
   money: 'VERIFY: Cards are accepted almost everywhere, but keep a little cash for small cafés, markets and gelaterias.'
   internet: 'EU mobile plans work in Italy at no extra cost under EU roaming rules. TODO: did you use an eSIM or local SIM?'
   apps:

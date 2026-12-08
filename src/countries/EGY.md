@@ -15,8 +15,8 @@ glance:
   affordability: 'TODO: how affordable did Egypt feel?'
 beforeYouGo:
   visa:
-  - for: Turkish passport holders
-    text: 'VERIFY: a visa is needed before travel - check the official e-visa portal (visa2egypt.gov.eg).'
+  - for: Turkish passport (mine)
+    text: 'Visa required - visa on arrival is available. VERIFY: whether the e-visa is open to Turkish passports, and the current fee.'
   - for: French / EU passport holders
     text: 'VERIFY: e-visa online or visa on arrival - check visa2egypt.gov.eg before you go.'
   money: 'Egyptian pound (EGP). Museum and archaeological-site ticket offices generally take cards only, no cash (the Grand Egyptian Museum and Manial Palace are card-only). VERIFY: the Citadel ticket office was listed as cash-only - carry both. Keep small notes for tips.'

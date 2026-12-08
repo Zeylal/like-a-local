@@ -241,10 +241,8 @@ const tripStops = places.filter((p) => !p.isCity).length;
       <section class="c-section" id="before">
         <h2 class="c-title">Before you go</h2>
         <div class="info-grid">
-          {byu.visa && (
-            <div class="info-card"><span class="info-card__icon">🛂</span><h4>Visa &amp; entry</h4>
-              {byu.visa.map((v) => <p><b><T v={v.for} />:</b> <T v={v.text} /></p>)}</div>
-          )}
+          <div class="info-card"><span class="info-card__icon">🛂</span><h4>Visa &amp; entry</h4>
+            {byu.visa ? byu.visa.map((v) => <p><b><T v={v.for} />:</b> <T v={v.text} /></p>) : <T tag="p" v={country.visa} />}</div>
           {byu.money && <div class="info-card"><span class="info-card__icon">💳</span><h4>Money, cash &amp; cards</h4><T tag="p" v={byu.money} /></div>}
           {byu.internet && <div class="info-card"><span class="info-card__icon">📶</span><h4>Internet, SIM &amp; eSIM</h4><T tag="p" v={byu.internet} /></div>}
           {byu.apps && (
