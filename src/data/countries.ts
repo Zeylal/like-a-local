@@ -326,7 +326,7 @@ export const countries: Record<string, CountryInfo> = {
     visa: '<b>EU passports:</b> No visa - Schengen Area, a passport or ID card is enough.<br><b>Turkish passport (mine):</b> Schengen visa needed before travel - unless you hold a residence permit from a Schengen country (e.g. a French titre de séjour), which covers short trips.',
     whenToGo: "May–September for the old town's terraces and the surrounding countryside.",
     intro: [
-      "Luxembourg is almost aggressively convenient - a couple of hours by train, no visa, and a capital small enough to actually see properly in a weekend.",
+      "Luxembourg is almost aggressively convenient - a couple of hours by train from Paris, and a capital small enough to actually see properly in a weekend.",
       "It's one of those countries that rarely makes anyone's list on its own, which is exactly the kind of gap this site exists to fill.",
     ],
     cities: ['Luxembourg City'],
