@@ -6,16 +6,21 @@ Travel notes by Zeynep — non-touristy itineraries, local food spots, and maps 
 
 ```
 src/trips/milano-2026.md      → one markdown file per trip — all content lives in its frontmatter
-src/pages/index.astro         → home page: about me, 3D globe, trip polaroids — auto-generated, don't hand-edit
+src/pages/index.astro         → home page: hero title, 3D globe, trip cards
+src/pages/countries/[code].astro → country pages (about, illustrated map, trips carousel, good to know)
+src/pages/spin.astro          → "Where should you go next?" passport spin game
 src/pages/trips/[slug].astro  → shared trip-page template (facts, day-by-day, food, route map, tips)
-src/components/CityIntro.astro → the "About the city" hero photo + hover hotspots block
+src/scripts/globe.js          → the home globe (flags, zoom-to-country, relief, clouds)
+src/scripts/globe-models.js   → the low-poly 3D landmarks
+src/data/countries.ts         → every country on the globe: info, cities, city coordinates, flag positions
+src/data/music.ts             → songs for each country page's record player
 src/content.config.ts         → the frontmatter schema — the source of truth for what fields a trip needs
-src/data/comingSoonCountries.ts → countries lit up on the globe that don't have a trip page yet
 src/styles/global.css         → all the site's CSS
 public/Assets/                → photos (destination photos + your portrait)
+public/globe/                 → globe texture + relief map (made by scripts/make-globe-*.py)
 ```
 
-Astro, static output — no server/SSR needed. Maps use Leaflet (trip pages) and globe.gl (home page), both loaded via CDN `<script>` tags, not npm dependencies.
+Astro, static output — no server/SSR needed. The home globe uses globe.gl + three.js (npm dependencies, bundled); trip-page maps use Leaflet via CDN.
 
 ## Local dev
 
