@@ -3,7 +3,8 @@ import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import CountryMap from '../../components/CountryMap.astro';
-import { countries } from '../../data/countries';
+import RecordPlayer from '../../components/RecordPlayer.astro';
+import { countries, countryFlags } from '../../data/countries';
 import { placesByCountry } from '../../data/places';
 
 export async function getStaticPaths() {
@@ -49,6 +50,7 @@ const tripStops = places.filter((p) => !p.isCity).length;
   <SiteNav />
   <div class="page">
     <a class="back" href="/#map">‹ back to the map</a>
+    <RecordPlayer code={code} name={country.name} iso2={countryFlags[code]?.iso2} />
 
     <!-- About -->
     <section class="c-section">

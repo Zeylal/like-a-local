@@ -173,11 +173,12 @@ export const countries: Record<string, CountryInfo> = {
       "Egypt is the one on this map that actually needs a bit of admin - an e-visa applied for ahead of time, a passport valid 6+ months - small print worth sorting before, not at, the airport.",
       "The pyramids are the headline, but it's the Nile itself - felucca sails, temple towns strung along the water - that's pulling me toward a longer trip than a weekend allows.",
     ],
-    cities: ['Cairo', 'Hurghada'],
+    cities: ['Cairo', 'Luxor', 'Hurghada'],
     heroImage: '/Assets/eigypt.png',
     hotspots: [
       { x: 35, y: 30, label: 'Cairo', info: 'The last standing Ancient Wonder of the World is a 45-minute drive from a KFC.' },
       { x: 70, y: 65, label: 'Hurghada', info: 'Red Sea reefs a few metres from the shore - no boat required for decent snorkeling.' },
+      { x: 50, y: 50, label: 'Luxor', info: 'Karnak, Luxor Temple and the Valley of the Kings - basically an open-air museum on the Nile.' },
     ],
   },
   JOR: {
@@ -467,6 +468,7 @@ export const cityCoords: Record<string, [number, number]> = {
   // Egypt / Jordan
   Cairo: [30.0444, 31.2357],
   Hurghada: [27.2579, 33.8116],
+  Luxor: [25.6872, 32.6396],
   Amman: [31.9454, 35.9284],
   'Wadi Rum': [29.5759, 35.4208],
   Petra: [30.3285, 35.4444],

@@ -99,7 +99,7 @@ world
   .objectsData(objects)
   .objectLat('lat')
   .objectLng('lng')
-  .objectAltitude(0.004)
+  .objectAltitude(0.012) // a little above sea level so the 3D relief doesn't swallow the bases
   .objectThreeObject((d) => {
     const obj = wrap(d.build(), (d.base ?? BASE) * d.size * zoomScale(2.5));
     d.__obj = obj;
@@ -151,7 +151,7 @@ const flags = Object.entries(visited)
   .map(([code, v]) => ({
     kind: 'flag', code, name: v.name, label: v.label, iso2: v.flag.iso2, lat: v.flag.at[0], lng: v.flag.at[1],
   }));
-world.htmlLat((d) => d.lat).htmlLng((d) => d.lng).htmlAltitude(0.004).htmlElementsData(flags);
+world.htmlLat((d) => d.lat).htmlLng((d) => d.lng).htmlAltitude(0.012).htmlElementsData(flags);
 
 const bbox = (pts) => {
   const lats = pts.map((p) => p[1]);

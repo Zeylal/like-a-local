@@ -1,0 +1,70 @@
+---
+// Little record player for the top right of a country page. Nothing plays
+// until it's clicked; then the arm drops, the record spins and a random
+// song from src/data/music.ts for that country plays.
+import { music } from '../data/music';
+
+interface Props {
+  code: string;
+  name: string;
+  iso2?: string;
+}
+const { code, name, iso2 } = Astro.props;
+const tracks = music[code] ?? [];
+---
+<div class="record" data-record data-tracks={JSON.stringify(tracks)} data-name={name}>
+  <button type="button" class="record__deck" aria-label={`Play a song from ${name}`} data-toggle>
+    <span class="record__disc">
+      <span class="record__label" style={iso2 ? `background-image:url(https://flagcdn.com/w80/${iso2}.png)` : ''}></span>
+    </span>
+    <span class="record__arm" aria-hidden="true"></span>
+  </button>
+  <div class="record__info">
+    <small>♫ a jam from {name}</small>
+    <b data-title>Tap the record</b>
+    <span data-artist></span>
+  </div>
+  <button type="button" class="record__next" data-next aria-label="Another song" hidden>⏭</button>
+  <audio preload="none"></audio>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-record]').forEach((root) => {
+    const tracks: { title: string; artist: string; src: string }[] = JSON.parse(root.dataset.tracks || '[]');
+    const audio = root.querySelector('audio')!;
+    const title = root.querySelector('[data-title]')!;
+    const artist = root.querySelector('[data-artist]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    let current = -1;
+
+    const setPlaying = (on: boolean) => root.classList.toggle('is-playing', on);
+    const pick = () => {
+      if (!tracks.length) return;
+      let i = Math.floor(Math.random() * tracks.length);
+      if (tracks.length > 1 && i === current) i = (i + 1) % tracks.length;
+      current = i;
+      audio.src = tracks[i].src;
+      title.textContent = tracks[i].title;
+      artist.textContent = tracks[i].artist;
+      next.hidden = tracks.length < 2;
+      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    };
+
+    root.querySelector('[data-toggle]')!.addEventListener('click', () => {
+      if (!tracks.length) {
+        title.textContent = 'Songs coming soon ✧';
+        root.classList.add('is-empty');
+        setTimeout(() => root.classList.remove('is-empty'), 1200);
+        return;
+      }
+      if (current === -1) return pick();
+      if (audio.paused) audio.play().then(() => setPlaying(true));
+      else {
+        audio.pause();
+        setPlaying(false);
+      }
+    });
+    next.addEventListener('click', pick);
+    audio.addEventListener('ended', pick);
+  });
+</script>
