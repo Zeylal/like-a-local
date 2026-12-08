@@ -10,6 +10,7 @@ export interface Place {
   isCity?: boolean; // from countries.ts `cities` (vs. a trip pin)
   cityName?: string; // the plain city name when a trip pin doubles as a city
   crowded?: boolean; // very close to an earlier place - label only on hover
+  info?: string; // short blurb, from the country's hotspots when one matches
 }
 
 interface TripLike {
@@ -43,6 +44,14 @@ export function placesByCountry(trips: TripLike[]): Record<string, Place[]> {
         continue;
       }
       list.push({ name: city, lat: coords[0], lng: coords[1], emoji: '📍', isCity: true });
+    }
+    // short description for the globe's place card, borrowed from the
+    // country's photo hotspots ("Luxor", "Rome - Colosseum", "Naples & Pompei"...)
+    const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    for (const p of list) {
+      const keys = [p.cityName, p.name].filter(Boolean).map((k) => norm(k!).split(/[ ,-]/)[0]);
+      const hit = (c.hotspots ?? []).find((h) => keys.some((k) => k.length > 2 && norm(h.label).includes(k)));
+      if (hit) p.info = hit.info;
     }
     list.forEach((p, i) => {
       p.crowded = list.slice(0, i).some((q) => Math.abs(q.lat - p.lat) < 0.6 && Math.abs(q.lng - p.lng) < 0.6);

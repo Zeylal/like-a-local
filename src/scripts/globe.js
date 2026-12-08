@@ -47,7 +47,8 @@ const world = Globe()(el)
   })
   .onPolygonClick((d) => {
     const code = d && d.properties.ADM0_A3;
-    if (code && visited[code]) focusCountry(code, d);
+    // clicks on a pin also land on the country beneath it - ignore those
+    if (code && visited[code] && code !== focused) focusCountry(code, d);
   })
   .htmlElement((p) => {
     if (p.kind === 'flag') {
@@ -60,11 +61,13 @@ const world = Globe()(el)
       flag.addEventListener('click', () => focusCountry(p.code));
       return flag;
     }
-    const pin = document.createElement(p.url ? 'a' : 'div');
+    const pin = document.createElement('button');
+    pin.type = 'button';
     pin.className = p.crowded ? 'globe-pin globe-pin--crowded' : 'globe-pin';
-    if (p.url) pin.href = p.url;
+    pin.dataset.i = p.i;
     pin.title = p.trip ? `${p.name} · ${p.trip}` : p.name;
     pin.innerHTML = `<span class="globe-pin__emoji">${p.emoji}</span><span class="globe-pin__name">${p.name}</span>`;
+    pin.addEventListener('click', (e) => { e.stopPropagation(); focusPlace(p.i); });
     return pin;
   });
 
@@ -144,7 +147,10 @@ const panel = document.getElementById('globe-panel');
 const panelTitle = document.getElementById('globe-panel-title');
 const panelPlaces = document.getElementById('globe-panel-places');
 const panelLink = document.getElementById('globe-panel-link');
+const panelInfo = document.getElementById('globe-panel-info');
+const backBtn = document.getElementById('globe-back');
 let worldView = null;
+let placeMode = false; // zoomed in on one place inside the focused country
 
 const flags = Object.entries(visited)
   .filter(([, v]) => v.flag)
@@ -184,17 +190,50 @@ function focusCountry(code, feature) {
   const altitude = Math.min(2, Math.max(0.45, span / 18 + 0.3));
   world.pointOfView({ lat, lng, altitude }, 1400);
 
-  world.htmlElementsData(v.places);
+  world.htmlElementsData(v.places.map((p, i) => ({ ...p, i })));
   refreshColors();
 
+  placeMode = false;
+  backBtn.textContent = '‹ back to the world';
   panelTitle.textContent = `${v.emoji} ${v.name}`;
+  panelInfo.hidden = true;
+  panelPlaces.hidden = false;
   panelPlaces.innerHTML = v.places.length
-    ? v.places.map((p) => `<li>${p.emoji} ${p.url ? `<a href="${p.url}">${p.name}</a>` : p.name}</li>`).join('')
+    ? v.places.map((p, i) => `<li><button type="button" data-i="${i}">${p.emoji} ${p.name}</button></li>`).join('')
     : '<li class="globe-panel__empty">No places pinned yet…</li>';
   panelLink.href = v.url;
-  panelLink.textContent = `Read about ${v.name} →`;
+  panelLink.textContent = `See more about ${v.name} ›`;
   panel.hidden = false;
 }
+
+// Click a place (pin or list item): fly in closer and show that place
+function focusPlace(i) {
+  const v = visited[focused];
+  const p = v && v.places[i];
+  if (!p) return;
+  placeMode = true;
+  world.pointOfView({ lat: p.lat - 0.4, lng: p.lng, altitude: 0.28 }, 1200);
+  el.querySelectorAll('.globe-pin').forEach((pin) => pin.classList.toggle('is-active', pin.dataset.i === String(i)));
+
+  backBtn.textContent = `‹ back to ${v.name}`;
+  panelTitle.textContent = `${p.emoji} ${p.cityName ?? p.name}`;
+  panelInfo.textContent =
+    p.info || (p.trip ? `A stop on my "${p.trip}" trip.` : `On my ${v.name} list - notes coming soon.`);
+  panelInfo.hidden = false;
+  panelPlaces.hidden = true;
+  if (p.url) {
+    panelLink.href = p.url;
+    panelLink.textContent = 'Read the trip ›';
+  } else {
+    panelLink.href = v.url;
+    panelLink.textContent = `See more about ${v.name} ›`;
+  }
+}
+panelPlaces.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-i]');
+  if (b) focusPlace(Number(b.dataset.i));
+});
+const goBack = () => (placeMode ? focusCountry(focused) : unfocus());
 
 function unfocus() {
   focused = null;
@@ -203,9 +242,9 @@ function unfocus() {
   panel.hidden = true;
   if (worldView) world.pointOfView(worldView, 1200);
 }
-document.getElementById('globe-back').addEventListener('click', unfocus);
+backBtn.addEventListener('click', goBack);
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && focused) unfocus();
+  if (e.key === 'Escape' && focused) goBack();
 });
 
 // ---------------- camera + data ----------------

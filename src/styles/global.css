@@ -526,3 +526,14 @@ footer .hand{color:var(--brown)}
 @keyframes record-nudge{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @media(max-width:700px){.record{right:12px;padding:6px}.record__info{display:none}.record.is-playing .record__info{display:flex;max-width:110px}}
 @media (prefers-reduced-motion: reduce){.record__disc{animation:none}}
+
+/* globe pins are buttons now: every place can be clicked to fly in */
+.globe-pin{background:none;border:none;padding:0;font:inherit;cursor:pointer}
+.globe-pin:hover .globe-pin__name,.globe-pin.is-active .globe-pin__name{background:var(--terra);color:#fff}
+.globe-pin.is-active{z-index:2}
+.globe-pin.is-active .globe-pin__emoji{transform:scale(1.25)}
+.globe-pin--crowded.is-active .globe-pin__name{display:block}
+.globe-panel__info{font-size:.9rem;line-height:1.55;color:var(--espresso);margin:0 0 14px}
+.globe-panel__info[hidden],.globe-panel__places[hidden]{display:none}
+.globe-panel__places button{background:none;border:none;padding:2px 0;font:inherit;color:var(--terra);cursor:pointer;text-align:left}
+.globe-panel__places button:hover{text-decoration:underline}
