@@ -3,7 +3,7 @@
 // shows that country's places. Country data comes from the JSON block
 // #globe-data rendered by src/pages/index.astro.
 import Globe from 'globe.gl';
-import { THREE, LANDMARKS, MOUNTAINS, makeCloud, wrap } from './globe-models.js';
+import { THREE, LANDMARKS, makeCloud, wrap } from './globe-models.js';
 
 const el = document.getElementById('globe');
 const visited = JSON.parse(document.getElementById('globe-data').textContent);
@@ -25,7 +25,9 @@ const world = Globe()(el)
   .backgroundColor('rgba(0,0,0,0)')
   // Illustrated texture made by scripts/make-globe-texture.py
   .globeImageUrl('/globe/earth-stylized.jpg')
-  .bumpImageUrl('/globe/earth-stylized-bump.jpg')
+  .bumpImageUrl('/globe/earth-relief.jpg')
+  // lots of little faces so the surface can actually bulge into mountains
+  .globeCurvatureResolution(0.5)
   .showAtmosphere(true)
   .atmosphereColor('#7FC8F8')
   .atmosphereAltitude(0.18)
@@ -71,14 +73,27 @@ function pill(text) {
             padding:5px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(31,95,146,.25)">${text}</div>`;
 }
 
-world.globeMaterial().bumpScale = 1;
+world.globeMaterial().bumpScale = 2;
+
+// ---------------- real 3D relief ----------------
+// The globe's own surface is pushed outwards by an elevation map
+// (scripts/make-globe-relief.py), so mountain ranges rise out of the Earth
+// instead of being separate objects. Heights are exaggerated a lot (Everest
+// would be ~0.14 units on a 100-unit globe) so they read at globe scale.
+const RELIEF = 7;
+new THREE.TextureLoader().load('/globe/earth-relief.jpg', (tex) => {
+  const m = world.globeMaterial();
+  m.displacementMap = tex;
+  m.displacementScale = RELIEF;
+  m.needsUpdate = true;
+});
 world.globeMaterial().shininess = 6;
 
 // ---------------- 3D landmarks + mountains ----------------
 // Models shrink as you zoom in so they stay cute instead of covering a country.
 const BASE = 9; // globe radius is 100
 const zoomScale = (alt) => 0.3 + 0.7 * Math.min(1, Math.max(0, (alt - 0.3) / 2.2));
-const objects = [...LANDMARKS, ...MOUNTAINS.map((m) => ({ ...m, base: 6 }))];
+const objects = [...LANDMARKS];
 
 world
   .objectsData(objects)
@@ -87,11 +102,10 @@ world
   .objectAltitude(0.004)
   .objectThreeObject((d) => {
     const obj = wrap(d.build(), (d.base ?? BASE) * d.size * zoomScale(2.5));
-    if (d.seed !== undefined) obj.userData.inner.children[0].rotation.y = d.seed; // vary mountain angles
     d.__obj = obj;
     return obj;
   })
-  .objectLabel((d) => (d.name === 'mountain' ? null : pill(`${d.name} · ${d.place}`)))
+  .objectLabel((d) => pill(`${d.name} · ${d.place}`))
   .onObjectHover((d) => {
     el.style.cursor = d && d.country && visited[d.country] ? 'pointer' : 'grab';
   })

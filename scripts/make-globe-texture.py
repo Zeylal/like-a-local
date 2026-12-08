@@ -1,5 +1,6 @@
 # Builds the illustrated Earth texture used by the home globe
-# (public/globe/earth-stylized.jpg + earth-stylized-bump.jpg).
+# (public/globe/earth-stylized.jpg). The 3D relief map is made by
+# scripts/make-globe-relief.py.
 #
 # Only needed if you want to change the globe's colours - tweak the hex
 # colours below and re-run. Needs: pip install numpy pillow scipy
@@ -81,6 +82,4 @@ coast = np.clip(1 - np.abs(mask-0.5)*4, 0, 1) * 0.35
 img = lerp(img, hexc('#E9F6F2'), coast)
 
 Image.fromarray((np.clip(img,0,1)*255).astype(np.uint8)).save(out, quality=86, optimize=True, progressive=True)
-# bump map for real-time relief lighting (land only)
-Image.fromarray((np.clip(es*land,0,1)*255).astype(np.uint8)).resize((2048,1024), Image.LANCZOS).save(out.replace('.jpg','-bump.jpg'), quality=85)
 print('done')

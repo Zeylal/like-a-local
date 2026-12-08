@@ -1,5 +1,6 @@
-// Little low-poly 3D models that sit on the home globe: famous landmarks,
-// mountain ranges and a few drifting clouds. Everything is built from basic
+// Little low-poly 3D models that sit on the home globe: famous landmarks
+// and a few drifting clouds. (Mountains are part of the globe's surface -
+// see the relief section in globe.js.) Everything is built from basic
 // three.js shapes (no model files to download) and drawn "Y-up", 1 unit ≈
 // the model's height; wrap() turns it so it stands up on the globe surface.
 import * as THREE from 'three';
@@ -169,34 +170,6 @@ export const LANDMARKS = [
   { name: 'Sydney Opera House', place: 'Sydney', country: 'AUS', lat: -33.857, lng: 151.215, size: 1.0, build: operaHouse },
   { name: 'Golden Gate Bridge', place: 'San Francisco', country: 'USA', lat: 37.82, lng: -122.478, size: 1.0, build: goldenGate },
 ];
-
-// ---------------- mountains ----------------
-const mountain = (h) => {
-  const r = h * 0.75;
-  return group(
-    mesh(new THREE.ConeGeometry(r, h, 5), '#8C9A6B', [0, h / 2, 0]),
-    mesh(new THREE.ConeGeometry(r * 0.38, h * 0.38, 5), '#FFFFFF', [0, h * 0.82, 0])
-  );
-};
-
-// [lat, lng, relative height]
-const PEAKS = [
-  // Alps
-  [46.5, 7.9, 0.7], [45.9, 6.9, 0.8], [46.8, 10.4, 0.6], [47.1, 12.7, 0.55],
-  // Himalaya
-  [27.99, 86.93, 1.2], [28.6, 83.8, 1.0], [30.4, 79.6, 0.9], [29.0, 89.5, 0.85], [35.9, 76.5, 1.0],
-  // Rockies
-  [39.1, -106.4, 0.8], [43.8, -110.8, 0.75], [51.4, -116.2, 0.8], [36.6, -118.3, 0.7], [58.5, -129, 0.6],
-  // Andes
-  [-32.65, -70.0, 1.0], [-15.5, -70.5, 0.9], [-9.1, -77.6, 0.85], [-1.47, -78.8, 0.75], [-24, -67.5, 0.85], [-45, -72, 0.6],
-  // Atlas, Caucasus, Scandinavia, Turkey, Iran
-  [31.06, -7.9, 0.55], [43.35, 42.44, 0.7], [61.6, 8.3, 0.5], [39.7, 44.3, 0.6], [35.95, 52.1, 0.6],
-  // Africa & Asia icons
-  [-3.07, 37.35, 0.85], [35.36, 138.73, 0.75], [63.07, -151.0, 0.8], [-43.6, 170.14, 0.6],
-];
-export const MOUNTAINS = PEAKS.map(([lat, lng, h], i) => ({
-  name: 'mountain', lat, lng, size: h, build: () => mountain(1), seed: i,
-}));
 
 // ---------------- clouds ----------------
 export function makeCloud() {
