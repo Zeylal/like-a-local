@@ -108,6 +108,23 @@ export const countryContent = z.object({
     })
     .optional(),
 
+  // "Explore <country>" cards, written by hand (replace the automatic
+  // destination-guide cards when present)
+  explore: z
+    .array(
+      z.object({
+        title: text,
+        with: text.optional(),
+        when: text.optional(),
+        duration: text.optional(),
+        summary: text.optional(),
+        tags: z.array(text).optional(),
+        link: text.optional(), // page the card opens (a trip, a guide...)
+        image: text.optional(),
+      })
+    )
+    .optional(),
+
   features,
   sources: z.array(text).optional(), // where researched info came from
 });

@@ -6,6 +6,29 @@ intro:
 whyGo:
 - >-
   It makes sense once you're standing in front of the pyramids. This isn't a postcard. It's a piece of history you can actually touch. The Great Pyramid of Giza is the only one of the Seven Wonders of the Ancient World still standing. Every other wonder is gone, and this one is still here, 4,500 years later, close enough to look at over breakfast. Add the treasures of Tutankhamun, now shown together for the first time at the Grand Egyptian Museum, and you see why: ancient Egypt is on a scale nothing else matches. Everyone should see it at least once. I just can't seem to stop at once.
+explore:
+- title: Cairo & Alexandria
+  with: With my mum
+  when: Dec 2026
+  duration: 4 days
+  summary: >-
+    Pyramids at breakfast, Tutankhamun's treasures and a Mediterranean sunset.
+    A first visit to the new Grand Egyptian Museum, with a detour to the sea.
+  tags: [Alexandria, Cairo, Giza]
+  link: 'TODO: the "Egypt with Mom" page this card should open does not exist yet'
+- title: Luxor
+  when: 'TODO: when did you go to Luxor?'
+  with: 'TODO: who were you with in Luxor?'
+  summary: >-
+    The ancient city of Thebes, split by the Nile into the land of the living
+    and the land of the dead. Temples, tombs and a sunrise over the Valley of
+    the Kings.
+  tags: [Luxor]
+- title: Hurghada
+  when: 'TODO: when did you go to Hurghada?'
+  with: 'TODO: who were you with in Hurghada?'
+  summary: Egypt's easy beach side. Red Sea reefs, warm water and slow days.
+  tags: [Hurghada]
 glance:
   capital: Cairo
   language: Arabic (Egyptian Arabic)
@@ -55,10 +78,10 @@ culture:
     note: Chicken in a walnut sauce - Abou El Sid in Zamalek is known for it.
   crafts: Hand-painted Fayoum pottery, hand-bound leather notebooks, silver, Egyptian leather, spices and lanterns.
 experience:
-  surprised: TODO
-  loved: TODO
-  challenging: TODO
-  wishIKnew: TODO
+  surprised: 'TODO: what surprised you in Egypt?'
+  loved: 'TODO: what did you love most?'
+  challenging: 'TODO: what was hard or tiring?'
+  wishIKnew: 'TODO: what do you wish you had known before going?'
 sources:
 - Some suggestions came from @wejhatravels' list
 - 'Official sites: egymonuments.com, visit-gem.com, enr.gov.eg'

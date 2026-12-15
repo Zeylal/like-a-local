@@ -263,6 +263,19 @@ export default config({
           },
           { label: 'My experience' }
         ),
+        explore: fields.array(
+          fields.object({
+            title: text('Title', 'e.g. Cairo & Alexandria'),
+            with: text('With', 'e.g. With my mum'),
+            when: text('When', 'e.g. Dec 2026'),
+            duration: text('How long', 'e.g. 4 days'),
+            summary: long('Text'),
+            tags: list('Tags', 'Tag'),
+            link: text('Opens (link)', 'e.g. /trips/egypt-with-mom-2026/ or /countries/EGY/cairo/'),
+            image: text('Photo (path or URL)'),
+          }),
+          { label: 'Explore cards', description: 'Your own cards for the "Explore <country>" section (replace the automatic guide cards).', itemLabel: (p) => p.fields.title.value || 'Card' }
+        ),
         features,
         sources: list('Sources', 'Source'),
         body: body('My notes on this country'),

@@ -50,6 +50,9 @@ const photos = [
 ];
 const tripStops = places.filter((p) => !p.isCity).length;
 const heroPhoto = country.heroImage ?? photos[0];
+// hand-written "Explore" cards (src/countries/<CODE>.md -> explore), drafts stripped
+const exploreCards = cs?.explore?.length ? cs.explore : undefined;
+const rawExplore = story?.data.explore;
 
 // left-hand list of places: the guide if there is one, else the trip that
 // covers it, else the map further down the page
@@ -123,9 +126,33 @@ const cityLinks = [
     )}
 
     <!-- Explore destinations -->
-    {destEntries.length > 0 && (
+    {(destEntries.length > 0 || exploreCards) && (
       <section class="c-section" id="destinations">
         <h2 class="c-title">Explore {country.name}</h2>
+        {exploreCards ? (
+        <div class="dest-cards">
+          {exploreCards.map((c, i) => {
+            const isDraft = (v?: string) => !!v && /^\s*(TODO|VERIFY):/.test(v);
+            const meta = [c.with, c.when, c.duration].filter((v) => v && !isDraft(v));
+            const link = c.link && !isDraft(c.link) ? c.link : undefined;
+            const raw = rawExplore?.[i];
+            const Tag = link ? 'a' : 'div';
+            return (
+              <Tag class="dest-card" href={link}>
+                {c.image ? <img src={c.image} alt="" loading="lazy" /> : <span class="dest-card__type" aria-hidden="true">{c.title}</span>}
+                <span class="dest-card__body">
+                  {meta.length > 0 && <small class="dest-card__meta">{meta.join(' · ')}</small>}
+                  {SHOW_DRAFTS && raw && [raw.with, raw.when, raw.link].filter(isDraft).map((v) => <T tag="small" class="dest-card__todo" v={v} />)}
+                  <b>{c.title}</b>
+                  {c.summary && <T tag="span" v={c.summary} />}
+                  {c.tags && c.tags.length > 0 && <span class="dest-card__tags">{c.tags.join(' · ')}</span>}
+                  {link && <span class="dest-card__more">Open ›</span>}
+                </span>
+              </Tag>
+            );
+          })}
+        </div>
+        ) : (
         <div class="dest-cards">
           {destEntries.map((dst) => {
             const dd = clean(dst.data)!;
@@ -143,6 +170,7 @@ const cityLinks = [
             );
           })}
         </div>
+        )}
       </section>
     )}
 
@@ -168,7 +196,8 @@ const cityLinks = [
       <CountryMap code={code} places={places} photos={photos} />
     </section>
 
-    <!-- Trips carousel -->
+    <!-- Trips carousel (only when there are trips written up) -->
+    {trips.length > 0 && (
     <section class="c-section">
       <h2 class="c-title">Trips in {country.name}</h2>
       <div class="program" data-program>
@@ -226,6 +255,7 @@ const cityLinks = [
         </div>
       </div>
     </section>
+    )}
 
     {StoryContent && (
       <section class="c-section">

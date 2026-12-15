@@ -4,7 +4,8 @@
 // Set PUBLIC_SHOW_DRAFTS=true to show them in a production build (e.g. a preview deploy).
 export const SHOW_DRAFTS = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === 'true';
 
-const MARK = /^\s*(TODO|VERIFY):\s*/;
+// "TODO: question", or just a bare "TODO" / "VERIFY"
+const MARK = /^\s*(TODO|VERIFY)(?::\s*|\s*$)/;
 // "Some text. TODO: question" - the marker can also come mid-string: the part
 // after it is the draft note.
 const INLINE = /\s+(TODO|VERIFY):\s*/;
