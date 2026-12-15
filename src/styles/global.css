@@ -741,11 +741,17 @@ a:hover{text-decoration-color:currentColor}
 .country-count__bar span{background:var(--terra);border-radius:0}
 .map-note{font-family:var(--serif);font-style:italic;font-weight:300;color:var(--grey)}
 
-/* ticker -> a quiet hairline band */
-.ticker{background:transparent;color:var(--ink);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  font-family:var(--serif);font-style:italic;font-weight:300;font-size:1rem;letter-spacing:0;padding:14px 0}
-.ticker span{margin:0 28px}
-.ticker span::after{content:'·';margin-left:56px;color:var(--terra);font-style:normal}
+/* ticker: a moving ribbon, slightly tilted, across the full width */
+.ticker{position:relative;z-index:2;background:var(--ink);color:var(--paper);border:none;padding:13px 0;
+  margin:10px -2vw;transform:rotate(-1.6deg);box-shadow:0 10px 30px rgba(28,26,24,.18);
+  font-family:var(--serif);font-style:italic;font-weight:300;font-size:1.05rem;letter-spacing:.01em;overflow:hidden}
+.ticker__track{display:flex;width:max-content;animation:ticker 38s linear infinite}
+.ticker__group{display:flex;flex:0 0 auto}
+.ticker span{margin:0;padding:0 26px;white-space:nowrap}
+.ticker span i{font-style:normal;color:var(--terra);margin-left:26px;font-size:.8em}
+.ticker:hover .ticker__track{animation-play-state:paused}
+@keyframes ticker{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.ticker__track{animation:none}}
 
 /* bands and panels lose their coloured blocks */
 .band-trips{background:transparent;border-radius:0;max-width:none;margin:0;padding-top:56px}

@@ -77,14 +77,18 @@ const visited = Object.fromEntries(
   </section>
 
   <div class="ticker" aria-hidden="true">
-    <span>Notes from the road</span><span>Notes from the road</span><span>Notes from the road</span>
-    <span>Notes from the road</span><span>Notes from the road</span><span>Notes from the road</span>
-    <span>Notes from the road</span><span>Notes from the road</span>
+    <div class="ticker__track">
+      {[0, 1].map(() => (
+        <div class="ticker__group">
+          {Array.from({ length: 8 }, () => <span>Notes from the road <i>✦</i></span>)}
+        </div>
+      ))}
+    </div>
   </div>
 
   <section class="band-trips" id="trips">
     <div class="wrap">
-      <div class="section-head"><span class="kicker">Notes from the road</span><h2>Trips</h2></div>
+      <div class="section-head"><span class="kicker">The journal</span><h2>Trips</h2></div>
       <div class="cards">
 
         {trips.map((trip) => (
