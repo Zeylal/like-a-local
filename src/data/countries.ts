@@ -527,8 +527,6 @@ export const cityCoords: Record<string, [number, number]> = {
   // France
   Paris: [48.8566, 2.3522],
   Nice: [43.7102, 7.262],
-  Monaco: [43.7384, 7.4246],
-  London: [51.5072, -0.1276],
   Nantes: [47.2184, -1.5536],
   Montpellier: [43.6108, 3.8767],
   'Mont Saint-Michel': [48.6361, -1.5115],
