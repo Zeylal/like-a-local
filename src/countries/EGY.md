@@ -11,9 +11,12 @@ glance:
   language: Arabic (Egyptian Arabic)
   currency: Egyptian pound (EGP)
   timezone: UTC+2 (UTC+3 in summer) - in December, one hour ahead of Paris and one hour behind Turkey
-  duration: 'TODO: how long would you recommend for a first trip?'
+  duration: 4 days is enough for Cairo and Alexandria. For Luxor and Aswan, add 3–4 more.
   bestTime: October to April. In December days are mild and evenings cool - bring a light jacket.
-  affordability: 'TODO: how affordable did Egypt feel?'
+  affordability: >-
+    Great value, especially coming from Europe. Food, Ubers and shopping cost very
+    little. Your real expense is the entry tickets to the big sites like the
+    pyramids and the Grand Egyptian Museum, so budget for those.
 beforeYouGo:
   visa:
   - for: Turkish passport (mine)
