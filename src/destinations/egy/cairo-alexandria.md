@@ -82,9 +82,9 @@ sources:
 - Some suggestions came from @wejhatravels' list
 ---
 
-Every time I leave Egypt, I tell myself that's it, I've seen enough. The first time I was very small, travelling with my parents. Then I came back for the beaches. And this December I came back again, this time with my mum, for the Grand Egyptian Museum, which had finally opened in full.
+Cleopatra, Agatha Christie, Indiana Jones, Lara Croft. Long before you ever go, Egypt is already in your head: hidden tombs, golden treasures, a murder on a Nile steamer. My mum and I both grew up with that Egypt, so when the Grand Egyptian Museum finally opened in full, we packed for four days, two cities and one very full plan, to see how much of it was real.
 
-We both grew up with the Egypt of Agatha Christie: grand, a little mysterious, very old. I wanted to see if it was still there. Four days, two cities, one very full plan. For once, everything went the way we'd planned it.
+Quite a lot, it turns out. And for once, everything went exactly the way we'd planned it.
 
 ## Straight to the sea
 
