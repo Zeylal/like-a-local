@@ -18,9 +18,9 @@ let hovered = null;
 // selected one just gets a soft white glow.
 const capColor = (d) => {
   const code = d.properties.ADM0_A3;
-  if (code === focused) return 'rgba(255,255,255,0.28)';
-  if (isVisited(code)) return d === hovered ? 'rgba(232,85,61,0.7)' : 'rgba(232,85,61,0.5)'; // been there: warm terracotta
-  return 'rgba(0,0,0,0)'; // not yet: the plain illustrated map
+  if (code === focused) return 'rgba(255,255,255,0.18)';
+  if (isVisited(code)) return d === hovered ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0)'; // been there: full vibrant colours
+  return 'rgba(238,234,226,0.62)'; // not yet: a pale paper wash so it looks faded
 };
 // One material per colour. polygonOffset nudges the tint towards the camera so
 // it doesn't fight the bumpy relief surface for depth (that caused flicker).
