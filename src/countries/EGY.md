@@ -102,10 +102,23 @@ culture:
     perfume bottles, hand-painted Fayoum pottery, hand-bound leather notebooks,
     silver, Egyptian leather, spices and lanterns.
 experience:
-  surprised: 'TODO: what surprised you in Egypt?'
-  loved: 'TODO: what did you love most?'
-  challenging: 'TODO: what was hard or tiring?'
-  wishIKnew: 'TODO: what do you wish you had known before going?'
+  surprised: >-
+    How digital everything has become. Tickets are booked online, you get in
+    with a QR code on your phone, and the big sites and museums are card only.
+    It was much smoother than I expected.
+  loved: >-
+    The people. They were genuinely kind and helpful, much more than the
+    "tourist trap" stories suggest. And the food: I love fava beans, and
+    between the ful, the tahini everything and the grilled meats, I ate very,
+    very well.
+  challenging: >-
+    The traffic. Cairo traffic is unpredictable, and a 20-minute ride can easily
+    turn into an hour. Always add extra time between stops, especially for the
+    airport.
+  wishIKnew: >-
+    For women: however hot it is, dress modestly when you go to local markets
+    and the old town. No shorts or revealing outfits. Loose trousers or a long
+    skirt and covered shoulders will make you feel much more comfortable.
 sources:
 - Some suggestions came from @wejhatravels' list
 - 'Official sites: egymonuments.com, visit-gem.com, enr.gov.eg'
