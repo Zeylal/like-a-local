@@ -943,3 +943,13 @@ div.dest-card:hover{transform:none}
 .dest-card__body small.dest-card__meta,.dest-card__body small.dest-card__todo{text-transform:none}
 .dest-card__body .todo__tag{font-family:var(--sans);font-size:.6rem;font-weight:700;padding:1px 7px}
 .dest-card__todo{display:block;font-size:.78rem;line-height:1.4;margin-bottom:2px}
+
+/* ---------- Guide written as a story (blog-style entry) ---------- */
+.dest-story{margin:36px auto 56px;font-size:1.08rem}
+.dest-story > p:first-child{font-family:var(--serif);font-size:1.35rem;line-height:1.55}
+.dest-story h2{font-family:var(--serif);font-weight:500;font-size:1.8rem;margin:40px 0 12px}
+/* the closing "If you want to do this trip" box */
+.dest-story h2:last-of-type{font-size:1.25rem;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
+.dest-story h2:last-of-type + ul{list-style:none;margin:0;padding:20px 24px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.dest-story h2:last-of-type + ul li{margin-bottom:8px;font-size:.98rem}
+.dest-story h2:last-of-type + ul strong{background:none;padding:0;color:var(--terra)}

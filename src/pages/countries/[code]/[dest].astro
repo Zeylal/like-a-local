@@ -105,7 +105,7 @@ const nav = [
   (d.stay || stayPlaces.length) && ['stay', 'Stay'],
   book.length && ['book', 'Book ahead'],
   (itActual || itRec) && ['itinerary', 'Itinerary'],
-  (hasDiary || trips.length || f?.throughMyLens) && ['diary', 'Travel diary'],
+  (trips.length || f?.throughMyLens) && ['diary', 'Travel diary'],
   (d.wishIKnew || f?.nobodyToldMe) && ['wish', 'Wish I knew'],
   d.budget && ['budget', 'Budget'],
 ].filter(Boolean) as [string, string][];
@@ -135,8 +135,8 @@ const hero = d.hero ?? country?.heroImage;
 
     <!-- A. Introduction -->
     <header class="dest-head">
-      <p class="dest-head__where">{[country?.name, d.region].filter(Boolean).join(' · ')} · {d.type}</p>
-      <h1 class="c-title dest-head__title">{d.name}</h1>
+      <p class="dest-head__where">{d.headline ? [country?.name, d.name].filter(Boolean).join(' · ') : <>{[country?.name, d.region].filter(Boolean).join(' · ')} · {d.type}</>}</p>
+      <h1 class="c-title dest-head__title"><T v={d.headline ?? d.name} /></h1>
       {d.subtitle && <T tag="p" class="dest-head__sub" v={d.subtitle} />}
       {d.visits && (
         <p class="dest-head__visits">
@@ -150,13 +150,19 @@ const hero = d.hero ?? country?.heroImage;
     </header>
     {hero && <img class="dest-hero" src={hero} alt={d.name} />}
 
+    {hasDiary && (
+      <article class="story c-story dest-story" id="story">
+        <Content />
+      </article>
+    )}
+
     {nav.length > 1 && (
       <nav class="chips dest-nav" aria-label="On this page">
         {nav.map(([id, label]) => <a class="chip" href={`#${id}`}>{label}</a>)}
       </nav>
     )}
 
-    {d.intro && (
+    {d.intro && !hasDiary && (
       <section class="c-section dest-intro">
         {d.intro.map((p) => <T tag="p" v={p} />)}
       </section>
@@ -327,10 +333,9 @@ const hero = d.hero ?? country?.heroImage;
     )}
 
     <!-- H. My travel diary -->
-    {(hasDiary || trips.length > 0 || f?.throughMyLens) && (
+    {(trips.length > 0 || f?.throughMyLens) && (
       <section class="c-section" id="diary">
         <h2 class="c-title">My travel diary</h2>
-        {hasDiary && <div class="story c-story"><Content /></div>}
         {f?.throughMyLens && (
           <>
             <h3 class="group-title">📷 Through my lens</h3>

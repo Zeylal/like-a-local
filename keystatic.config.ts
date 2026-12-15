@@ -296,6 +296,7 @@ export default config({
         type: choice('Type', DESTINATION_TYPES, false),
         status: choice('Status', ['draft', 'published'], false, 'draft = only visible in the local preview'),
         coords: coords(),
+        headline: text('Story title', 'blog-style title shown at the top, e.g. Death on the Nile, Breakfast at the Pyramids'),
         subtitle: text('Subtitle'),
         summary: long('Summary (country page card)'),
         hero: text('Hero photo (path or URL)'),

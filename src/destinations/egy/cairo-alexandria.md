@@ -6,15 +6,12 @@ type: region
 status: draft
 coords: [30.62, 30.58]
 order: 20
-subtitle: Pyramids at breakfast, Tutankhamun's treasures and a Mediterranean sunset.
+headline: Death on the Nile, Breakfast at the Pyramids
+subtitle: Four days in Alexandria and Cairo with my mum
 summary: >-
   Pyramids at breakfast, Tutankhamun's treasures and a Mediterranean sunset.
   A first visit to the new Grand Egyptian Museum, with a detour to the sea.
 includes: [egy/alexandria, egy/cairo]
-intro:
-- >-
-  Pyramids at breakfast, Tutankhamun's treasures and a Mediterranean sunset.
-  A first visit to the new Grand Egyptian Museum, with a detour to the sea.
 visits:
 - when: 3-6 December 2026
   duration: 4 days
@@ -25,17 +22,6 @@ glance:
     Uber or Careem in the city (Uber Comfort is worth the small extra), never
     street taxis. Private transfer from Cairo airport to Alexandria through the hotel, about 3 hours.
   bestTime: October to April. In December days are mild and evenings cool - bring a light jacket.
-wishIKnew:
-- kind: practical
-  text: 'Getting around: Uber or Careem in the city (pay a little more for Uber Comfort), never street taxis. Book the airport transfer through your hotel.'
-- kind: practical
-  text: 'Money: Egyptian pounds (EGP). Museums and archaeological sites take card only. Bring small notes for tips.'
-- kind: practical
-  text: 'What to wear: Cover shoulders and knees, and bring a scarf for churches and mosques. Comfortable shoes, because the museum is huge.'
-- kind: practical
-  text: 'Evenings: Days are mild in December but evenings get cool, so bring a light jacket. We finished sightseeing by sunset (around 17:00) and had dinner near the hotel.'
-- kind: practical
-  text: 'Time: Egypt is 1 hour behind Turkey.'
 itinerary:
   actual:
   - title: Alexandria (Thu 3 Dec)
@@ -95,3 +81,111 @@ itinerary:
 sources:
 - Some suggestions came from @wejhatravels' list
 ---
+
+Every time I leave Egypt, I tell myself that's it, I've seen enough. The first time I was very small, travelling with my parents. Then I came back for the beaches. And this December I came back again, this time with my mum, for the Grand Egyptian Museum, which had finally opened in full.
+
+We both grew up with the Egypt of Agatha Christie: grand, a little mysterious, very old. I wanted to see if it was still there. Four days, two cities, one very full plan. For once, everything went the way we'd planned it.
+
+## Straight to the sea
+
+<!-- PHOTO SLOT: day1-main -->
+
+We landed in Cairo just before nine in the morning and didn't even go into the city. A driver sent by our hotel was waiting, and three hours later we were in Alexandria, Egypt's Mediterranean side.
+
+Our first stop was lunch in Anfushi, by the harbour. It works the way it does in any good fishing town: you pick your fish at the counter, say how you want it cooked, and it arrives with rice, mezze and a bowl of tahini.
+
+<!-- PHOTO SLOT: day1-anfushi -->
+
+## A fortress built on a Wonder
+
+From there we walked to Qaitbay Citadel, which sits right at the end of the harbour, almost in the sea. It was built in the 15th century on the ruins of the Lighthouse of Alexandria, one of the Seven Wonders of the Ancient World. The lighthouse is long gone, but the fortress is the best place in the city to watch the sun go down.
+
+<!-- PHOTO SLOT: day1-qaitbay -->
+
+Just before closing, we made it to the Bibliotheca Alexandrina. The modern library is a giant tilted disc facing the sea, with the alphabets of the world carved into its outer wall. It's closed on Fridays, so Thursday evening was our only chance.
+
+## Dinner in 1922
+
+We ended the day at Délices, a pastry shop and restaurant opened in 1922 and still run by the same Greek-origin family, with an Art Deco salon and French pastries. It's what's left of the old cosmopolitan Alexandria, and it was the perfect first night. Afterwards we walked the Corniche, the long seafront road around the harbour.
+
+<!-- PHOTO SLOT: day1-delices -->
+
+## Back to Cairo, into the old city
+
+<!-- PHOTO SLOT: day2-main -->
+
+The next morning we headed back to Cairo, dropped our bags at the hotel in Zamalek, the leafy island in the middle of the Nile, and went straight out again.
+
+Coptic Cairo is a small, calm, walled neighbourhood built inside an old Roman fortress. The Hanging Church sits on top of the fortress gate, and through a glass panel in the floor you can see the Roman ruins underneath. A few minutes away are the church said to stand over the cave where the Holy Family sheltered, and the Ben Ezra Synagogue, one of the oldest in Cairo.
+
+<!-- PHOTO SLOT: day2-coptic -->
+
+## Above the whole city
+
+Then up to Saladin's Citadel, built in the 12th century and Egypt's seat of power for about 700 years. From the walls the whole city spreads out below you. Cairo is enormous, and this is the place where you actually feel it.
+
+## The quietest palace in Cairo
+
+Our last stop was Manial Palace, built for Prince Mohamed Ali Tewfik between 1899 and 1929. Every room is a different style: Ottoman, Persian, Andalusian, European, with tiled halls, calligraphy and tropical gardens running down to the Nile. After the noise of the city, it felt like stepping into another century.
+
+<!-- PHOTO SLOT: day2-manial -->
+
+One thing we learned fast: Cairo traffic doesn't care about your schedule. A 20-minute ride can easily become an hour, so always leave room between stops.
+
+## Breakfast with a Wonder of the World
+
+<!-- PHOTO SLOT: day3-main -->
+
+Day three was the reason for the whole trip.
+
+We started at Khufu's, a restaurant inside the Giza plateau and the only one with a clear view of the Great Pyramid. It was named the best restaurant in the Middle East and North Africa in 2026. Ful, falafel and fresh bread, with the last standing Wonder of the Ancient World right in front of you. The other six are gone. This one has been here for 4,500 years.
+
+<!-- PHOTO SLOT: day3-khufus -->
+
+After breakfast, a shuttle took us around the plateau. From the Panorama Point you get all three pyramids in one frame, and then comes the Sphinx. A postcard is one thing; standing there is a piece of history you can almost touch.
+
+<!-- PHOTO SLOT: day3-pyramids -->
+
+## Tutankhamun, all together at last
+
+In the afternoon we went to the Grand Egyptian Museum, the largest museum in the world dedicated to a single civilisation. You walk in past an 11-metre statue of Ramses II, then climb the Grand Staircase, lined with statues, until a glass wall at the top opens onto the pyramids.
+
+Then come Tutankhamun's treasures, shown all together for the first time, and Khufu's 4,500-year-old solar boat. We did a guided tour first, then took our time. At sunset we were on the museum terrace. There was no rush at all.
+
+<!-- PHOTO SLOT: day3-gem -->
+
+What surprised me most was how digital it all was: tickets booked online, QR codes on our phones, card-only ticket offices. Egypt has changed a lot since I was a child.
+
+## Bazaars, bookbinders and one last walk
+
+<!-- PHOTO SLOT: day4-main -->
+
+On our last day we checked out early, left the bags at the hotel and went to old Islamic Cairo.
+
+Al-Muizz Street in the morning is quiet and beautiful, an open-air museum of mosques, madrasas and old houses. By eleven, the shops of Khan el-Khalili were opening: spices, lanterns, silver, cotton. Bargain, and don't leave without some spices. They're excellent.
+
+<!-- PHOTO SLOT: day4-khan -->
+
+Right behind Al-Azhar Mosque is Abd El Zaher, a bookbinding workshop run by the same family since 1936, the last place in Cairo that still binds books by hand. After that we had lunch at Naguib Mahfouz Café, a calm corner inside the bazaar named after Egypt's Nobel-winning novelist.
+
+One honest tip for women: however hot it is, dress modestly for the markets and the old city. No shorts. Loose trousers and covered shoulders will make you much more comfortable.
+
+## Zamalek, slowly
+
+We spent the afternoon back in Zamalek, walking under the trees and in and out of small shops: Anut for hand-painted Fayoum pottery, Maison 69, a concept store hidden behind a tiny door, and Bubblzz for natural perfumes. A last coffee, the bags from the hotel, and then the airport.
+
+<!-- PHOTO SLOT: day4-zamalek -->
+
+## What I'm taking home
+
+People were kind, much kinder than the "tourist trap" stories suggest. The food was wonderful: the fava beans, the tahini with everything, the grilled meat. And ancient Egypt is still on a scale nothing else matches.
+
+So yes, I said it again on the plane home: that's enough Egypt for now. We'll see how long that lasts.
+
+## If you want to do this trip
+
+- **Route:** 1 night in Alexandria, 2 nights in Zamalek (Cairo).
+- **Airport:** book the transfer through your hotel, not a third-party site.
+- **In the city:** Uber or Careem, never street taxis. Pay a little more for Uber Comfort.
+- **Tickets:** pyramids at egymonuments.com, museum at visit-gem.com. Ticket offices are card only. Keep small cash for tips.
+- **Timing:** finish sightseeing by sunset (around 17:00 in December) and plan extra time for traffic.

@@ -146,6 +146,8 @@ export const destination = z.object({
   // draft = only visible in `npm run dev`; flip to published when ready
   status: z.enum(['draft', 'published']).default('draft'),
   coords: z.tuple([z.number(), z.number()]),
+  // the story's own title, blog-style (e.g. "Death on the Nile, Breakfast at the Pyramids")
+  headline: text.optional(),
   subtitle: text.optional(),
   summary: text.optional(), // one or two lines for the country page card
   hero: text.optional(),
