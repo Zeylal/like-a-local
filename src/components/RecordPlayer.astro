@@ -1,8 +1,9 @@
 ---
 // Little record player for the top right of a country page. Nothing plays
 // until it's clicked; then the arm drops, the record spins and a random
-// song from src/data/music.ts for that country plays.
-import { music } from '../data/music';
+// song from src/music/<CODE>.yaml plays through a small YouTube player
+// that pops out under the record (YouTube requires the player to be visible).
+import { getEntry } from 'astro:content';
 
 interface Props {
   code: string;
@@ -10,7 +11,16 @@ interface Props {
   iso2?: string;
 }
 const { code, name, iso2 } = Astro.props;
-const tracks = music[code] ?? [];
+
+// accepts watch?v=, youtu.be/, shorts/, embed/, music.youtube.com links or a bare id
+const youtubeId = (url: string) => {
+  const m = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || url.match(/^([\w-]{11})$/);
+  return m ? m[1] : null;
+};
+const entry = await getEntry('music', code.toLowerCase());
+const tracks = (entry?.data.tracks ?? [])
+  .map((t) => ({ title: t.title, artist: t.artist, id: youtubeId(t.youtube) }))
+  .filter((t) => t.id);
 ---
 <div class="record" data-record data-tracks={JSON.stringify(tracks)} data-name={name}>
   <button type="button" class="record__deck" aria-label={`Play a song from ${name}`} data-toggle>
@@ -25,29 +35,73 @@ const tracks = music[code] ?? [];
     <span data-artist></span>
   </div>
   <button type="button" class="record__next" data-next aria-label="Another song" hidden>⏭</button>
-  <audio preload="none"></audio>
+  <div class="record__yt" data-yt-wrap hidden>
+    <div data-yt></div>
+    <button type="button" class="record__yt-close" data-stop aria-label="Stop the music">×</button>
+  </div>
 </div>
 
 <script>
+  type Track = { title: string; artist: string; id: string };
+  declare global {
+    interface Window { YT: any; onYouTubeIframeAPIReady?: () => void }
+  }
+
+  // load the YouTube IFrame API once, only when someone actually presses play
+  let apiReady: Promise<void> | null = null;
+  const loadYouTube = () =>
+    (apiReady ??= new Promise<void>((resolve) => {
+      if (window.YT?.Player) return resolve();
+      window.onYouTubeIframeAPIReady = () => resolve();
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.append(s);
+    }));
+
   document.querySelectorAll<HTMLElement>('[data-record]').forEach((root) => {
-    const tracks: { title: string; artist: string; src: string }[] = JSON.parse(root.dataset.tracks || '[]');
-    const audio = root.querySelector('audio')!;
+    const tracks: Track[] = JSON.parse(root.dataset.tracks || '[]');
     const title = root.querySelector('[data-title]')!;
     const artist = root.querySelector('[data-artist]')!;
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const wrap = root.querySelector<HTMLElement>('[data-yt-wrap]')!;
+    let player: any = null;
     let current = -1;
+    let playing = false;
 
-    const setPlaying = (on: boolean) => root.classList.toggle('is-playing', on);
-    const pick = () => {
-      if (!tracks.length) return;
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      root.classList.toggle('is-playing', on);
+    };
+    const randomIndex = () => {
       let i = Math.floor(Math.random() * tracks.length);
       if (tracks.length > 1 && i === current) i = (i + 1) % tracks.length;
+      return i;
+    };
+    const play = async (i: number) => {
       current = i;
-      audio.src = tracks[i].src;
-      title.textContent = tracks[i].title;
-      artist.textContent = tracks[i].artist;
+      const t = tracks[i];
+      title.textContent = t.title;
+      artist.textContent = t.artist;
       next.hidden = tracks.length < 2;
-      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      wrap.hidden = false;
+      await loadYouTube();
+      if (player) return player.loadVideoById(t.id);
+      player = new window.YT.Player(root.querySelector('[data-yt]'), {
+        width: 240,
+        height: 200,
+        videoId: t.id,
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onStateChange: (e: any) => {
+            const S = window.YT.PlayerState;
+            if (e.data === S.PLAYING) setPlaying(true);
+            else if (e.data === S.PAUSED) setPlaying(false);
+            else if (e.data === S.ENDED) play(randomIndex());
+          },
+          // a video that can't be embedded: skip to another one
+          onError: () => (tracks.length > 1 ? play(randomIndex()) : (title.textContent = "This song can't play here")),
+        },
+      });
     };
 
     root.querySelector('[data-toggle]')!.addEventListener('click', () => {
@@ -57,14 +111,16 @@ const tracks = music[code] ?? [];
         setTimeout(() => root.classList.remove('is-empty'), 1200);
         return;
       }
-      if (current === -1) return pick();
-      if (audio.paused) audio.play().then(() => setPlaying(true));
-      else {
-        audio.pause();
-        setPlaying(false);
-      }
+      if (current === -1 || !player) return play(randomIndex());
+      wrap.hidden = false;
+      if (playing) player.pauseVideo();
+      else player.playVideo();
     });
-    next.addEventListener('click', pick);
-    audio.addEventListener('ended', pick);
+    next.addEventListener('click', () => play(randomIndex()));
+    root.querySelector('[data-stop]')!.addEventListener('click', () => {
+      player?.stopVideo();
+      setPlaying(false);
+      wrap.hidden = true;
+    });
   });
 </script>

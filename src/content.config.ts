@@ -114,4 +114,14 @@ const places = defineCollection({
   schema: place,
 });
 
-export const collections = { trips, countryStories, destinations, places };
+// Record player songs - src/music/<CODE>.yaml (e.g. TUR.yaml), YouTube links.
+const music = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/music' }),
+  schema: z.object({
+    tracks: z
+      .array(z.object({ title: z.string(), artist: z.string().default(''), youtube: z.string().url() }))
+      .default([]),
+  }),
+});
+
+export const collections = { trips, countryStories, destinations, places, music };
