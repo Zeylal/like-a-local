@@ -283,12 +283,29 @@ fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl/example/datasets/ne_110m_
     // every country outline (outer rings) as a thick line
     const outerRings = (f) =>
       f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((poly) => poly[0]);
-    const seen = features.filter((f) => isVisited(f.properties.ADM0_A3));
+    // Collect every bit of land I haven't been to (incl. overseas parts of visited countries).
+    const notYet = [];
+    for (const f of geo.features) {
+      const code = f.properties.ADM0_A3;
+      for (const ring of outerRings(f)) {
+        const yes = isVisited(code) && !(OVERSEAS[code] && OVERSEAS[code](centre(ring)));
+        if (!yes) notYet.push(ring);
+      }
+    }
     addBorders(features.flatMap(outerRings), { color: 0xf6f6f2, width: 1.5, order: 1 });
-    // visited countries get a dark green outline, drawn on top of the white one
-    addBorders(seen.flatMap(outerRings), { color: 0x1f5a35, width: 2.2, order: 2 });
-    greyUnvisited(geo.features.filter((f) => !isVisited(f.properties.ADM0_A3)).flatMap(outerRings));
+    greyUnvisited(notYet);
   });
+
+// Overseas parts of a visited country that I haven't actually been to: they
+// stay on the map as that country, but look "not visited yet".
+const OVERSEAS = {
+  FRA: ([lng]) => lng < -30, // French Guiana (South America)
+  NOR: ([, lat]) => lat > 74, // Svalbard
+};
+const centre = (ring) => [
+  ring.reduce((s, p) => s + p[0], 0) / ring.length,
+  ring.reduce((s, p) => s + p[1], 0) / ring.length,
+];
 
 // ---------------- "not visited yet" = a little greyer ----------------
 // A world-map mask (white = keep colour, black = unvisited land) is drawn on a
