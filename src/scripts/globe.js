@@ -312,7 +312,7 @@ const centre = (ring) => [
 // canvas in the same equirectangular layout as the globe texture, and the
 // globe's own shader mixes those pixels part-way to grey. No extra geometry,
 // so nothing can flicker.
-const GREY = 0.45; // 0 = full colour, 1 = fully grey
+const GREY = 0.8; // 0 = full colour, 1 = fully grey
 function greyUnvisited(rings) {
   const W = 4096, H = 2048;
   const cv = document.createElement('canvas');
@@ -349,7 +349,7 @@ function greyUnvisited(rings) {
         #ifdef USE_MAP
           float keep = texture2D(visitedMask, vMapUv).r;
           float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 grey = mix(vec3(l), vec3(0.86, 0.85, 0.82), 0.25);
+          vec3 grey = mix(vec3(l * 0.62), vec3(0.36, 0.37, 0.39), 0.35); // a darker, slightly cool grey
           diffuseColor.rgb = mix(mix(diffuseColor.rgb, grey, greyAmount), diffuseColor.rgb, keep);
         #endif`
       );
