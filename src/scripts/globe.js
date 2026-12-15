@@ -4,6 +4,9 @@
 // #globe-data rendered by src/pages/index.astro.
 import Globe from 'globe.gl';
 import { THREE, LANDMARKS, makeCloud, wrap } from './globe-models.js';
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 
 const el = document.getElementById('globe');
 const visited = JSON.parse(document.getElementById('globe-data').textContent);
@@ -16,35 +19,26 @@ let hovered = null;
 const capColor = (d) => {
   const code = d.properties.ADM0_A3;
   if (code === focused) return 'rgba(255,255,255,0.28)';
-  if (d === hovered && visited[code]) return 'rgba(255,255,255,0.18)';
-  return 'rgba(0,0,0,0)';
+  if (isVisited(code)) return d === hovered ? 'rgba(232,85,61,0.7)' : 'rgba(232,85,61,0.5)'; // been there: warm terracotta
+  return 'rgba(0,0,0,0)'; // not yet: the plain illustrated map
 };
-const refreshColors = () => world.polygonCapColor((d) => capColor(d));
+// One material per colour. polygonOffset nudges the tint towards the camera so
+// it doesn't fight the bumpy relief surface for depth (that caused flicker).
+const capMats = {};
+const capMaterial = (d) => {
+  const c = capColor(d);
+  if (!capMats[c]) {
+    const [r, g, b, a] = c.match(/[\d.]+/g).map(Number);
+    capMats[c] = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(r / 255, g / 255, b / 255), transparent: true, opacity: a,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    });
+  }
+  return capMats[c];
+};
+const refreshColors = () => world.polygonCapMaterial((d) => capMaterial(d));
 
-// Countries I haven't visited yet: fine grey diagonal hatching, drawn in screen
-// space so the lines stay crisp and evenly spaced at every zoom.
 const isVisited = (code) => !!visited[code] || (code === 'CYN' && !!visited.CYP);
-const notYet = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  uniforms: {
-    uColor: { value: new THREE.Color('#7d838c') },
-    uPx: { value: window.devicePixelRatio || 1 }, // device pixels per CSS pixel
-  },
-  vertexShader: `
-    void main() {
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }`,
-  fragmentShader: `
-    uniform vec3 uColor;
-    uniform float uPx;
-    void main() {
-      float t = (gl_FragCoord.x + gl_FragCoord.y) / uPx;   // diagonal, in CSS px
-      float d = abs(mod(t, 7.0) - 3.5);                     // 7px period
-      float line = 1.0 - smoothstep(0.9, 1.9, d);           // ~2px soft line
-      gl_FragColor = vec4(uColor, 0.10 + 0.45 * line);
-    }`,
-});
 
 const world = Globe()(el)
   .backgroundColor('rgba(0,0,0,0)')
@@ -52,23 +46,16 @@ const world = Globe()(el)
   .globeImageUrl('/globe/earth-stylized.jpg')
   .bumpImageUrl('/globe/earth-relief.jpg')
   // lots of little faces so the surface can actually bulge into mountains
-  .globeCurvatureResolution(0.5)
+  .globeCurvatureResolution(1)
   .showAtmosphere(true)
   .atmosphereColor('#7FC8F8')
   .atmosphereAltitude(0.18)
   .polygonsTransitionDuration(250)
   .polygonAltitude(0.004)
-  .polygonCapColor(capColor)
-  .polygonCapMaterial((d) => (isVisited(d.properties.ADM0_A3) ? null : notYet))
+  .polygonCapMaterial(capMaterial)
   .polygonSideColor(() => 'rgba(0,0,0,0)')
-  // borders are drawn by the paths layer below (thick lines); polygons only handle hover/click
+  // borders are one merged thick-line mesh (see addBorders); polygons only handle hover/click
   .polygonStrokeColor(() => false)
-  .pathPointLat((p) => p[1])
-  .pathPointLng((p) => p[0])
-  .pathPointAlt(0.005)
-  .pathStroke(1.5) // in screen pixels, so borders stay readable at every zoom
-  .pathColor(() => 'rgba(255,255,255,0.9)')
-  .pathTransitionDuration(0)
   .polygonLabel((d) => {
     const v = visited[d.properties.ADM0_A3];
     return pill(v ? v.label : d.properties.NAME);
@@ -161,8 +148,9 @@ CLOUD_SPOTS.forEach(([lat, lng], i) => {
   clouds.add(c);
 });
 world.scene().add(clouds);
+let onScreen = true;
 (function drift() {
-  clouds.rotation.y += 0.0003;
+  if (onScreen) clouds.rotation.y += 0.0003;
   requestAnimationFrame(drift);
 })();
 
@@ -291,6 +279,15 @@ world.controls().autoRotateSpeed = 0.6;
 world.controls().enableZoom = false;
 el.addEventListener('pointerdown', () => (world.controls().autoRotate = false), { once: true });
 
+// Performance: Retina screens would otherwise render 4x the pixels, and the
+// globe doesn't need to redraw while it's scrolled out of view.
+world.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+new IntersectionObserver(([entry]) => {
+  onScreen = entry.isIntersecting;
+  if (onScreen) world.resumeAnimation();
+  else world.pauseAnimation();
+}).observe(el);
+
 const sizeGlobe = () => world.width(el.clientWidth).height(el.clientHeight);
 window.addEventListener('resize', sizeGlobe);
 sizeGlobe();
@@ -304,8 +301,29 @@ fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl/example/datasets/ne_110m_
     const rings = features.flatMap((f) =>
       f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((poly) => poly[0])
     );
-    world.pathsData(rings);
+    addBorders(rings);
   });
+
+// Every country outline as ONE thick-line mesh (a single draw call instead of
+// one per country). linewidth is in screen pixels so borders read at any zoom.
+function addBorders(rings) {
+  const pos = [];
+  for (const ring of rings) {
+    for (let i = 0; i < ring.length - 1; i++) {
+      const a = world.getCoords(ring[i][1], ring[i][0], 0.005);
+      const b = world.getCoords(ring[i + 1][1], ring[i + 1][0], 0.005);
+      pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+  }
+  const geo = new LineSegmentsGeometry().setPositions(pos);
+  const mat = new LineMaterial({
+    color: 0xffffff, linewidth: 1.5, transparent: true, opacity: 0.9,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -16, // no flicker against the relief
+  });
+  const lines = new LineSegments2(geo, mat);
+  lines.raycast = () => {}; // let clicks fall through to the countries
+  world.scene().add(lines);
+}
 
 // exposed for debugging in the browser console
 window.__world = world;
