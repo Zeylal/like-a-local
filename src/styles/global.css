@@ -874,3 +874,14 @@ footer .hand,.site-footer span{font-family:var(--serif);font-style:italic;font-w
 .record__yt iframe{display:block;width:240px;height:200px;border:0;border-radius:var(--radius)}
 .record__yt-close{position:absolute;top:-10px;left:-10px;width:26px;height:26px;border-radius:50%;border:none;
   background:var(--ink);color:#fff;cursor:pointer;line-height:1;font-size:.9rem}
+
+/* zoomed-in country: one consistent map-pin for every place */
+.globe-pin__icon{width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ink);
+  border:2px solid #fff;box-shadow:0 3px 8px rgba(28,26,24,.35);display:flex;align-items:center;justify-content:center;
+  margin-bottom:6px;transition:background .15s,transform .15s}
+.globe-pin__icon::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+.globe-pin:hover .globe-pin__icon,.globe-pin.is-active .globe-pin__icon{background:var(--terra)}
+.globe-pin.is-active .globe-pin__icon{transform:rotate(-45deg) scale(1.25)}
+.globe-panel__places button{display:flex;align-items:center;gap:9px}
+.globe-panel__pin{flex:0 0 auto;width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ink)}
+.globe-panel__places button:hover .globe-panel__pin{background:var(--terra)}
