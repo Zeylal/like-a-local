@@ -1,4 +1,5 @@
 import { countries, cityCoords } from './countries';
+import { guideLinks } from '../lib/guides';
 
 export interface Place {
   name: string;
@@ -21,7 +22,7 @@ interface TripLike {
 
 interface DestLike {
   id: string;
-  data: { name: string; country: string; coords: [number, number]; summary?: string };
+  data: { name: string; country: string; coords: [number, number]; summary?: string; includes?: { id: string }[] };
 }
 
 const isNear = (a: Place, lat: number, lng: number) => Math.abs(a.lat - lat) < 0.15 && Math.abs(a.lng - lng) < 0.15;
@@ -39,10 +40,12 @@ export function placesByCountry(trips: TripLike[], dests: DestLike[] = []): Reco
     }
   }
   // destination guides: upgrade a nearby pin, or add their own
+  const links = guideLinks(dests);
   for (const d of dests) {
+    if (links.isUmbrella(d)) continue; // spans several places - its cities carry the link
     const list = (out[d.data.country] ??= []);
     const [lat, lng] = d.data.coords;
-    const guide = `/countries/${d.data.country}/${d.id.split('/').pop()}/`;
+    const guide = links.url(d);
     const summary = d.data.summary && !/^\s*(TODO|VERIFY):/.test(d.data.summary) ? d.data.summary : undefined;
     const near = list.filter((p) => Math.abs(p.lat - lat) < 0.35 && Math.abs(p.lng - lng) < 0.35);
     near.forEach((p) => { p.guide = guide; p.cityName ??= d.data.name; if (summary) p.info = summary; });

@@ -12,6 +12,7 @@ practical:
   tips:
   - Ask whether a name on the cover can be ready the same day.
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

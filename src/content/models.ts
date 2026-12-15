@@ -151,6 +151,9 @@ export const destination = z.object({
   hero: text.optional(),
   card: text.optional(), // photo for the country page card (falls back to hero)
   order: z.number().default(0),
+  // a guide that spans several others (e.g. one trip over two cities): their
+  // places, itinerary days, bookings, dishes and tips are shown here too
+  includes: z.array(reference('destinations')).optional(),
 
   // A. Introduction
   intro: paras.optional(), // mine: atmosphere, personal introduction

@@ -9,6 +9,7 @@ summary: 'Traditional Egyptian crafts with a modern touch: Fayoum pottery hand-p
 practical:
   hours: Daily 10:00-20:00
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

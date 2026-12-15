@@ -10,6 +10,7 @@ why: Ivory-inlaid wooden screens, a marble pulpit, and Roman remains visible thr
 practical:
   hours: Daily 09:00-16:00
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

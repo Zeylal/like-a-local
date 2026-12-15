@@ -19,6 +19,7 @@ practical:
   - It is huge - comfortable shoes.
   - Sunset from the terrace around 17:00 in December.
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

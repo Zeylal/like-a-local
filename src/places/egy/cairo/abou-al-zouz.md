@@ -9,6 +9,7 @@ summary: 'Syrian food on a rooftop facing the Nile: falafel, tabbouleh, fresh br
 practical:
   hours: Open 24 hours
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

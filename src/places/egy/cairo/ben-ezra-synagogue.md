@@ -10,6 +10,7 @@ practical:
   hours: Daily 09:00-16:00
   photography: No photos inside
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

@@ -15,7 +15,7 @@ const stops = await Promise.all(
   <ol class="dayplan__stops">
     {stops.map((s) => (
       <li>
-        {s.time && <span class="dayplan__time">{s.time}</span>}
+        <span class="dayplan__time">{s.time ?? ''}</span>
         <span>
           <T v={s.text} />
           {s.entry && <a class="dayplan__place" href={`#${s.entry.id.split('/').pop()}`}>{s.entry.data.name} ↓</a>}

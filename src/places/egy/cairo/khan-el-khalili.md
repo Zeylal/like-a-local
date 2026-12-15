@@ -13,6 +13,7 @@ practical:
   - Saying 'just looking' is enough at shops you're not interested in.
   - Crowded, but there are lots of tourist police.
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

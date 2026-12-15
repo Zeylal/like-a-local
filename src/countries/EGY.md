@@ -15,7 +15,7 @@ explore:
     Pyramids at breakfast, Tutankhamun's treasures and a Mediterranean sunset.
     A first visit to the new Grand Egyptian Museum, with a detour to the sea.
   tags: [Alexandria, Cairo, Giza]
-  link: 'TODO: the "Egypt with Mom" page this card should open does not exist yet'
+  link: /countries/EGY/cairo-alexandria/
 - title: Luxor
   when: 'TODO: when did you go to Luxor?'
   with: 'TODO: who were you with in Luxor?'

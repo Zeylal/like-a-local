@@ -17,6 +17,7 @@ practical:
   - Enter through the Fayoum Gate; cars stay at the visitor centre and a shuttle takes you to the restaurant.
   - More than 30 minutes late can cost you your table preference.
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

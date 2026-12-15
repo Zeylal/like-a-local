@@ -11,6 +11,7 @@ practical:
   hours: Daily 08:00-17:00
   booking: https://egymonuments.com/
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

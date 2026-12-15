@@ -9,6 +9,7 @@ summary: 'Named after the Nobel-winning novelist: a calm, elegant restaurant-caf
 practical:
   hours: Daily 10:00-24:00
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

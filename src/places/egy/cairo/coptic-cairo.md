@@ -11,6 +11,7 @@ practical:
   tips:
   - Shoulders and knees covered.
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

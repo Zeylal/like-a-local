@@ -15,6 +15,7 @@ practical:
   - Ignore anyone approaching at the gate as an 'official' or 'guide'.
   - 'VERIFY: the Eternal Sun light show does not run on Wednesdays and Saturdays.'
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

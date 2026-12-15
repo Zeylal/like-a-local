@@ -10,6 +10,7 @@ import T from '../../components/atlas/T.astro';
 import Glance from '../../components/atlas/Glance.astro';
 import Callout from '../../components/atlas/Callout.astro';
 import { clean, drafts, SHOW_DRAFTS } from '../../lib/drafts';
+import { guideLinks } from '../../lib/guides';
 
 export async function getStaticPaths() {
   return Object.keys(countries).map((code) => ({ params: { code } }));
@@ -58,16 +59,32 @@ const rawExplore = story?.data.explore;
 // covers it, else the map further down the page
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const destByName = new Map(destEntries.map((d) => [norm(d.data.name), d]));
-const cityLinks = [
+const gl = guideLinks(destEntries);
+// an Explore card opens its link only when that page really exists (a draft
+// guide isn't built on the live site)
+const builtGuides = new Set(destEntries.filter((x) => !gl.isIncluded(x)).map((x) => gl.url(x)));
+const isDraft = (v?: string) => !!v && /^\s*(TODO|VERIFY):/.test(v);
+const isGuideLink = (l: string) => l.startsWith(`/countries/${code}/`) && l !== `/countries/${code}/`;
+const exploreLink = (c: { link?: string }) =>
+  c.link && !isDraft(c.link) && (!isGuideLink(c.link) || builtGuides.has(c.link)) ? c.link : undefined;
+
+// with hand-written entries (Explore cards) the list shows those entries;
+// otherwise the country's cities
+const cityLinks = exploreCards ? exploreCards.map((c, i) => {
+  const link = exploreLink(c);
+  return { name: c.title, guide: !!link && isGuideLink(link), href: link ?? `#entry-${i + 1}` };
+}) : [
   ...(country.cities ?? []).map((name) => {
     const d = destByName.get(norm(name));
     const p = places.find((x) => norm(x.cityName ?? x.name) === norm(name) || norm(x.name).startsWith(norm(name)));
-    const guide = d ? `/countries/${code}/${d.id.split('/').pop()}/` : p?.guide;
+    const guide = d ? gl.url(d) : p?.guide;
     return { name, guide: !!guide, href: guide ?? p?.url ?? '#on-the-map' };
   }),
+  // guides that aren't one of the listed cities (and aren't folded into another guide)
   ...destEntries
+    .filter((d) => !gl.isIncluded(d) && !gl.isUmbrella(d))
     .filter((d) => !(country.cities ?? []).some((c) => norm(c) === norm(d.data.name)))
-    .map((d) => ({ name: d.data.name, guide: true, href: `/countries/${code}/${d.id.split('/').pop()}/` })),
+    .map((d) => ({ name: d.data.name, guide: true, href: gl.url(d) })),
 ];
 ---
 <BaseLayout title={`Visiting ${country.name} - The Local Stop`} bodyClass="trip country">
@@ -132,13 +149,12 @@ const cityLinks = [
         {exploreCards ? (
         <div class="dest-cards">
           {exploreCards.map((c, i) => {
-            const isDraft = (v?: string) => !!v && /^\s*(TODO|VERIFY):/.test(v);
             const meta = [c.with, c.when, c.duration].filter((v) => v && !isDraft(v));
-            const link = c.link && !isDraft(c.link) ? c.link : undefined;
+            const link = exploreLink(c);
             const raw = rawExplore?.[i];
             const Tag = link ? 'a' : 'div';
             return (
-              <Tag class="dest-card" href={link}>
+              <Tag class="dest-card" id={`entry-${i + 1}`} href={link}>
                 {c.image ? <img src={c.image} alt="" loading="lazy" /> : <span class="dest-card__type" aria-hidden="true">{c.title}</span>}
                 <span class="dest-card__body">
                   {meta.length > 0 && <small class="dest-card__meta">{meta.join(' · ')}</small>}
@@ -154,7 +170,7 @@ const cityLinks = [
         </div>
         ) : (
         <div class="dest-cards">
-          {destEntries.map((dst) => {
+          {destEntries.filter((dst) => !gl.isIncluded(dst)).map((dst) => {
             const dd = clean(dst.data)!;
             const img = dd.card ?? dd.hero ?? country.heroImage;
             return (

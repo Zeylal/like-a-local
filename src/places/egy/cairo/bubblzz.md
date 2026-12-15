@@ -9,6 +9,7 @@ summary: 'Local natural body products: lotions, scrubs, mini perfumes. The musk 
 practical:
   hours: Daily 09:00-22:00
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

@@ -301,6 +301,11 @@ export default config({
         hero: text('Hero photo (path or URL)'),
         card: text('Card photo (path or URL)'),
         order: fields.integer({ label: 'Order', defaultValue: 0 }),
+        includes: fields.multiRelationship({
+          label: 'Includes other guides',
+          description: 'For a guide that spans several (e.g. Cairo & Alexandria): their places, days, bookings and tips show here too.',
+          collection: 'destinations',
+        }),
         intro: paras('A. Introduction', DRAFT_HELP),
         visits: fields.array(
           fields.object({

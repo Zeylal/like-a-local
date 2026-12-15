@@ -12,6 +12,7 @@ practical:
   - The entrance is a small door - easy to miss.
   - Phone +20 2 2737 2344
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

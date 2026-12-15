@@ -11,6 +11,7 @@ practical:
   hours: Daily 09:00-17:00, Fridays included - last tickets may be earlier, so arrive by 16:15
   price: Card only (Visa) at the ticket office - no cash
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

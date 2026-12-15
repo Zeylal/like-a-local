@@ -13,6 +13,7 @@ practical:
     note: Beit el-Suhaymi tickets online only (e-ticket)
   bestTime: Morning - quiet, and the best light for photos
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

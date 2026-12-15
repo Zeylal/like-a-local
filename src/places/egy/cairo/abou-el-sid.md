@@ -9,6 +9,7 @@ summary: Home-style Egyptian cooking in a dim, nostalgic dining room. Known for 
 practical:
   hours: Daily 13:00-01:00
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

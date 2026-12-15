@@ -8,6 +8,7 @@ summary: Old embassy buildings, Art Deco apartments and tree-lined streets on an
 practical:
   bestTime: A late-afternoon walk and some shopping
   checked: Late 2026 (my trip prep)
-status: researched
+status: tested
+visitedOn: December 2026
 destination: egy/cairo
 ---

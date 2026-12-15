@@ -13,10 +13,13 @@ import DayPlan from '../../../components/atlas/DayPlan.astro';
 import { countries } from '../../../data/countries';
 import { PLACE_CATEGORIES, EAT_CATEGORIES } from '../../../content/models';
 import { clean, drafts, SHOW_DRAFTS } from '../../../lib/drafts';
+import { guideLinks } from '../../../lib/guides';
 
 export async function getStaticPaths() {
   const all = await getCollection('destinations', (d) => d.data.status === 'published' || SHOW_DRAFTS);
-  return all.map((d) => ({
+  const links = guideLinks(all);
+  // guides folded into another one (e.g. Cairo -> Cairo & Alexandria) have no page of their own
+  return all.filter((d) => !links.isIncluded(d)).map((d) => ({
     params: { code: d.data.country, dest: d.id.split('/').pop() },
     props: { entry: d },
   }));
@@ -28,7 +31,27 @@ const country = countries[d.country];
 const { Content } = await render(entry);
 const hasDiary = (entry.body ?? '').trim().length > 0;
 
-const placeEntries = (await getCollection('places', (p) => p.data.destination.id === entry.id)).sort(
+// guides this one spans (e.g. Cairo & Alexandria = both city guides): merge
+// their lists into this page, in the order they're listed
+const included = (
+  await Promise.all((entry.data.includes ?? []).map((r) => getEntry('destinations', r.id)))
+).filter((x): x is NonNullable<typeof x> => !!x);
+const joinLists = <T,>(own: T[] | undefined, key: (x: any) => T[] | undefined) => {
+  const all = [...(own ?? []), ...included.flatMap((inc) => key(clean(inc.data)) ?? [])];
+  return all.length ? all : undefined;
+};
+if (included.length) {
+  d.dishes = joinLists(d.dishes, (x) => x?.dishes);
+  d.bookAhead = joinLists(d.bookAhead, (x) => x?.bookAhead);
+  d.wishIKnew = joinLists(d.wishIKnew, (x) => x?.wishIKnew);
+  const days = joinLists(d.itinerary?.actual, (x) => x?.itinerary?.actual);
+  if (days) d.itinerary = { ...(d.itinerary ?? {}), actual: days } as typeof d.itinerary;
+}
+const actualIsDraft =
+  !!entry.data.itinerary?.actualDraft || included.some((inc) => inc.data.itinerary?.actualDraft);
+const placeDestIds = new Set([entry.id, ...included.map((inc) => inc.id)]);
+
+const placeEntries = (await getCollection('places', (p) => placeDestIds.has(p.data.destination.id))).sort(
   (a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name)
 );
 const byId = Object.fromEntries(placeEntries.map((p) => [p.id, p]));
@@ -67,12 +90,13 @@ const mapPins = placeEntries
 const draftList = SHOW_DRAFTS
   ? [
       ...drafts(entry.data).map((x) => ({ ...x, where: 'this guide' })),
+      ...included.flatMap((inc) => drafts(inc.data).map((x) => ({ ...x, where: `${inc.data.name} guide` }))),
       ...placeEntries.flatMap((p) => drafts(p.data).map((x) => ({ ...x, where: p.data.name }))),
     ]
   : [];
 
 // itineraries flagged as draft are only shown while developing
-const itActual = d.itinerary?.actual && (!entry.data.itinerary?.actualDraft || SHOW_DRAFTS) ? d.itinerary.actual : undefined;
+const itActual = d.itinerary?.actual && (!actualIsDraft || SHOW_DRAFTS) ? d.itinerary.actual : undefined;
 const itRec = d.itinerary?.recommended && (!entry.data.itinerary?.recommendedDraft || SHOW_DRAFTS) ? d.itinerary.recommended : undefined;
 const nav = [
   d.glance && ['glance', 'At a glance'],

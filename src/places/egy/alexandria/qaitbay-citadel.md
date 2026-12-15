@@ -6,7 +6,8 @@ destination: egy/alexandria
 neighbourhood: Tip of the Eastern Harbour
 coords: [31.214, 29.8856]
 order: 2
-status: researched
+status: tested
+visitedOn: December 2026
 summary: Built in the 15th century by the Mamluk Sultan Qaitbay on the remains of the ancient Lighthouse of Alexandria, one of the Seven Wonders of the World.
 why: Reaching out into the sea, it is the city's best sunset spot.
 practical:
