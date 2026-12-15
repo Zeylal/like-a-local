@@ -101,7 +101,7 @@ const cityLinks = exploreCards ? exploreCards.map((c, i) => {
 
     <!-- Opening: one big photo, the country's name on it, the introduction underneath -->
     <section class="c-hero">
-      {heroPhoto && <img class="c-hero__img" src={heroPhoto} alt={country.name} />}
+      {heroPhoto && <img class="c-hero__img" src={heroPhoto} alt={country.name} style={heroPhoto === country.heroImage && country.heroPosition ? `object-position:${country.heroPosition}` : undefined} />}
       <div class="c-hero__caption">
         {subtitle && <span class="c-hero__kicker">{subtitle}</span>}
         <h1 class="c-hero__title">{country.name} <span class="c-flag">{country.emoji}</span></h1>

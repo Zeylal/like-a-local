@@ -18,6 +18,8 @@ export interface CountryInfo {
   // component as the trip pages' "About the city" block) - set both to
   // give this country the same treatment.
   heroImage?: string;
+  // which part of the hero photo to keep when it's cropped (CSS object-position)
+  heroPosition?: string;
   hotspots?: { x: number; y: number; label: string; info: string }[];
 }
 
@@ -173,7 +175,8 @@ export const countries: Record<string, CountryInfo> = {
       "Egypt is the place I keep coming back to. The first time I was very small, travelling with my parents. Later I came back for the beaches. This time it was for the museum, just me and my mum, partly inspired by Agatha Christie and Death on the Nile, by that picture of Egypt as grand, mysterious and ancient that we both grew up with. Every time I leave, I tell myself that's it, I've seen enough. And every time, I end up coming back.",
     ],
     cities: ['Cairo', 'Alexandria', 'Luxor', 'Hurghada'],
-    heroImage: '/Assets/eigypt.png',
+    heroImage: '/Assets/Egypt-Giza-pyramids.jpg',
+    heroPosition: 'center 72%',
     hotspots: [
       { x: 35, y: 30, label: 'Cairo', info: 'The last standing Ancient Wonder of the World is a 45-minute drive from a KFC.' },
       { x: 70, y: 65, label: 'Hurghada', info: 'Red Sea reefs a few metres from the shore - no boat required for decent snorkeling.' },
