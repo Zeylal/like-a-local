@@ -21,6 +21,31 @@ const capColor = (d) => {
 };
 const refreshColors = () => world.polygonCapColor((d) => capColor(d));
 
+// Countries I haven't visited yet: fine grey diagonal hatching, drawn in screen
+// space so the lines stay crisp and evenly spaced at every zoom.
+const isVisited = (code) => !!visited[code] || (code === 'CYN' && !!visited.CYP);
+const notYet = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  uniforms: {
+    uColor: { value: new THREE.Color('#7d838c') },
+    uPx: { value: window.devicePixelRatio || 1 }, // device pixels per CSS pixel
+  },
+  vertexShader: `
+    void main() {
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform vec3 uColor;
+    uniform float uPx;
+    void main() {
+      float t = (gl_FragCoord.x + gl_FragCoord.y) / uPx;   // diagonal, in CSS px
+      float d = abs(mod(t, 7.0) - 3.5);                     // 7px period
+      float line = 1.0 - smoothstep(0.9, 1.9, d);           // ~2px soft line
+      gl_FragColor = vec4(uColor, 0.10 + 0.45 * line);
+    }`,
+});
+
 const world = Globe()(el)
   .backgroundColor('rgba(0,0,0,0)')
   // Illustrated texture made by scripts/make-globe-texture.py
@@ -34,6 +59,7 @@ const world = Globe()(el)
   .polygonsTransitionDuration(250)
   .polygonAltitude(0.004)
   .polygonCapColor(capColor)
+  .polygonCapMaterial((d) => (isVisited(d.properties.ADM0_A3) ? null : notYet))
   .polygonSideColor(() => 'rgba(0,0,0,0)')
   // borders are drawn by the paths layer below (thick lines); polygons only handle hover/click
   .polygonStrokeColor(() => false)
