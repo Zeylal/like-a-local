@@ -306,9 +306,9 @@ const cityLinks = [
       <section class="c-section" id="getting-around">
         <h2 class="c-title">Getting around</h2>
         <div class="info-grid">
+          {ga.taxis && <div class="info-card"><span class="info-card__icon">🚕</span><h4>Taxis &amp; ride-hailing</h4><T tag="p" v={ga.taxis} /></div>}
           {ga.airport && <div class="info-card"><span class="info-card__icon">✈️</span><h4>From the airport</h4><T tag="p" v={ga.airport} /></div>}
           {ga.publicTransport && <div class="info-card"><span class="info-card__icon">🚇</span><h4>Public transport</h4><T tag="p" v={ga.publicTransport} /></div>}
-          {ga.taxis && <div class="info-card"><span class="info-card__icon">🚕</span><h4>Taxis &amp; ride-hailing</h4><T tag="p" v={ga.taxis} /></div>}
           {ga.intercity && <div class="info-card"><span class="info-card__icon">🚆</span><h4>Between cities</h4><T tag="p" v={ga.intercity} /></div>}
           {ga.carRental && <div class="info-card"><span class="info-card__icon">🚗</span><h4>Car rental</h4><T tag="p" v={ga.carRental} /></div>}
         </div>

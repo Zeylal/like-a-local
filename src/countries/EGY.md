@@ -64,10 +64,21 @@ beforeYouGo:
   plugs: 'VERIFY: Types C and F, 220 V - standard European plugs.'
   checked: Late 2026 (my trip prep)
 gettingAround:
-  airport: From Cairo airport, Super Jet and Go Bus coaches run straight to Alexandria (about 3.5-4 hours) - check departure times in advance.
-  taxis: Uber or Careem inside cities, rather than street taxis.
-  intercity: 'Alexandria to Cairo: first-class air-conditioned trains (Talgo or VIP Express) with reserved seats, Misr Station to Ramses Station, 2.5-3 hours. Exact times and tickets on enr.gov.eg. From Ramses to Zamalek is about 20 minutes by Uber.'
-  checked: Late 2026 (my trip prep)
+  taxis: >-
+    Use Uber or Careem everywhere and skip street taxis. With the apps the price
+    is fixed upfront, so there's no haggling, no "broken meter" and no
+    detours.<br><br>Standard Uber cars can be quite old, though, and the air
+    conditioning isn't always great. Pay a little extra for Uber Comfort and you
+    get newer, cleaner cars. The difference is small and worth it on longer rides.
+  airport: >-
+    We booked a private transfer, and my advice is to arrange it through your
+    hotel. Transfers booked through third-party sites, even Booking.com, can go
+    wrong. When the hotel sends the driver, someone is responsible if anything
+    goes wrong.
+  intercity: >-
+    Cairo and Alexandria are also linked by buses (Go Bus, Super Jet) and a
+    first-class train (tickets at enr.gov.eg), if you'd rather not take a car.
+  checked: December 2026 (my trip)
 culture:
   specialities:
   - name: Ful and ta'amiya
