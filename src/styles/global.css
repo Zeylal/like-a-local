@@ -917,3 +917,17 @@ footer .hand,.site-footer span{font-family:var(--serif);font-style:italic;font-w
 .c-intro__text > p:first-of-type{font-family:var(--serif);font-weight:300;font-size:clamp(1.3rem,2.2vw,1.6rem);line-height:1.5;color:var(--ink)}
 .c-intro .c-mini{margin:34px 0 10px}
 @media(max-width:700px){.c-hero{height:62vh}.c-hero .record{top:12px;right:12px}}
+
+/* "at a glance": every item side by side in one line (as many columns as items),
+   as wide as the opening photo; swipe sideways on small screens */
+.glance{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:0;
+  width:min(1400px,calc(100vw - 32px));margin-left:50%;transform:translateX(-50%);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.glance .glance__item,.glance .glance__item.stat--sand,.glance .glance__item.stat--pink{padding:18px 18px 20px;border-left:1px solid var(--line)}
+.glance .glance__item:first-child{border-left:none}
+.glance dt{white-space:nowrap}
+.glance dd{font-size:.9rem;line-height:1.5}
+@media(max-width:900px){
+  .glance{grid-auto-columns:minmax(200px,62vw);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .glance .glance__item{scroll-snap-align:start}
+}
