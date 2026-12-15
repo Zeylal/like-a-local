@@ -1,4 +1,5 @@
 ---
+code: TUR
 tagline: "3 cities · countless meals · too much tea"
 cityStats:
   - { name: "Istanbul", stats: "History · neighborhoods · food" }

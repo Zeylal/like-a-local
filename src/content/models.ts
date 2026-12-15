@@ -14,20 +14,14 @@
 // published site. See docs/CONTENT-GUIDE.md.
 import { z } from 'astro/zod';
 import { reference } from 'astro:content';
+import { LABELS, PLACE_CATEGORIES, DESTINATION_TYPES } from './constants';
+export { LABELS, PLACE_CATEGORIES, EAT_CATEGORIES, DESTINATION_TYPES } from './constants';
 
 const text = z.string();
 const paras = z.array(z.string());
 
 // ---------- shared editorial features ----------
-export const LABELS = [
-  'must-see',
-  'favourite',
-  'hidden-gem',
-  'worth-the-detour',
-  'book-ahead',
-  'overrated',
-  'free',
-] as const;
+
 
 const photo = z.object({ src: text, caption: text.optional() });
 
@@ -126,7 +120,6 @@ const stop = z.object({
 });
 const day = z.object({ title: text, note: text.optional(), stops: z.array(stop) });
 
-export const DESTINATION_TYPES = ['city', 'island', 'village', 'region', 'nature'] as const;
 
 export const destination = z.object({
   name: text,
@@ -250,23 +243,7 @@ export const destination = z.object({
 });
 
 // ---------- Place / experience (src/places/<country>/<destination>/<slug>.md) ----------
-export const PLACE_CATEGORIES = {
-  sight: 'Must-see sights',
-  history: 'History & heritage',
-  museum: 'Museums & art',
-  architecture: 'Architecture',
-  nature: 'Nature & outdoors',
-  experience: 'Local experiences',
-  'photo-spot': 'Photography spots',
-  shopping: 'Shopping, boutiques & craft',
-  neighbourhood: 'Neighbourhoods to wander',
-  restaurant: 'Restaurants',
-  cafe: 'Cafés & bakeries',
-  bar: 'Bars & aperitivo',
-  market: 'Markets',
-  stay: 'Places to stay',
-} as const;
-export const EAT_CATEGORIES = ['restaurant', 'cafe', 'bar', 'market'];
+
 
 export const place = z.object({
   name: text,

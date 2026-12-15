@@ -5,3 +5,10 @@ dist/
 
 # Working copy of photos — the copy actually served by the site is public/Assets/
 /Assets/
+
+# Vercel build output
+.vercel/
+
+# secrets for the online editor (docs/ADMIN.md) - never commit
+.env
+.env.*

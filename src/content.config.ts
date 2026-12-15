@@ -1,6 +1,7 @@
 import { defineCollection, reference, z } from 'astro:content';
 import { countryContent, destination, place } from './content/models';
 import { glob } from 'astro/loaders';
+import { pruneEntry } from './content/prune';
 
 // Each trip is one markdown file in src/trips/ — the filename becomes the
 // URL slug (e.g. milano-2026.md -> /trips/milano-2026/). Structured page
@@ -10,7 +11,7 @@ import { glob } from 'astro/loaders';
 // as) the optional dayByDay/dishes/tips fields below.
 const trips = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/trips' }),
-  schema: z.object({
+  schema: z.preprocess(pruneEntry, z.object({
     title: z.string(),
     subtitle: z.string(),
     teaser: z.string(),
@@ -88,7 +89,7 @@ const trips = defineCollection({
     // Ids are "<country>/<slug>", e.g. "ita/milan" -> src/destinations/ita/milan.md
     destinations: z.array(reference('destinations')).optional(),
     travelledWith: z.string().optional(),
-  }),
+  })),
 });
 
 // Country content - src/countries/<CODE>.md (e.g. ITA.md). Everything is
@@ -96,14 +97,14 @@ const trips = defineCollection({
 // long-form "My notes on <country>" essay. Field docs: src/content/models.ts
 const countryStories = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/countries' }),
-  schema: countryContent,
+  schema: z.preprocess(pruneEntry, countryContent),
 });
 
 // Destination guides - src/destinations/<country>/<slug>.md
 // (a city, island, village, region or natural area). Body = optional diary text.
 const destinations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/destinations' }),
-  schema: destination,
+  schema: z.preprocess(pruneEntry, destination),
 });
 
 // Places & experiences - src/places/<country>/<destination>/<slug>.md
@@ -111,17 +112,17 @@ const destinations = defineCollection({
 // One file per place, referenced from guides, itineraries and maps by id.
 const places = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/places' }),
-  schema: place,
+  schema: z.preprocess(pruneEntry, place),
 });
 
 // Record player songs - src/music/<CODE>.yaml (e.g. TUR.yaml), YouTube links.
 const music = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/music' }),
-  schema: z.object({
+  schema: z.preprocess(pruneEntry, z.object({
     tracks: z
       .array(z.object({ title: z.string(), artist: z.string().default(''), youtube: z.string().url() }))
       .default([]),
-  }),
+  })),
 });
 
 export const collections = { trips, countryStories, destinations, places, music };

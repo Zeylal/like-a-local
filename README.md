@@ -73,3 +73,7 @@ Each trip page opens with a hero photo (`heroImage`, falls back to `image` if om
 ## Replacing the placeholder photos
 
 `image`/`heroImage` in a trip's frontmatter point at a file in `public/Assets/` (referenced as `/Assets/<file>`) or a remote URL. Milano currently borrows existing Italy/Rome photos as a stand-in since there's no dedicated Milano photo yet — swap them for the real thing whenever you have it.
+
+## Admin mode
+
+Online editor at `/keystatic` (forms for trips, countries, guides, places and record-player songs). Setup and tips: [docs/ADMIN.md](docs/ADMIN.md).

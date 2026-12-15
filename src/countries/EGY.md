@@ -1,4 +1,5 @@
 ---
+code: EGY
 intro:
 - 'TODO: A short editorial introduction to Egypt in your words.'
 impression:
