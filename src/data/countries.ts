@@ -170,8 +170,7 @@ export const countries: Record<string, CountryInfo> = {
     visa: '<b>EU passports:</b> an e-visa (~$25, online in advance) or a visa on arrival at the airport. Sinai resorts alone are visa-free for up to 15 days.<br><b>Turkish passport (mine):</b> visa required - visa on arrival is available. VERIFY: whether the e-visa is open to Turkish passports, and the current fee.',
     whenToGo: 'October–April: outside of that window, Cairo and the Nile Valley get brutally hot for sightseeing on foot.',
     intro: [
-      "Egypt is the one on this map that actually needs a bit of admin - an e-visa applied for ahead of time, a passport valid 6+ months - small print worth sorting before, not at, the airport.",
-      "The pyramids are the headline, but it's the Nile itself - felucca sails, temple towns strung along the water - that's pulling me toward a longer trip than a weekend allows.",
+      "Egypt is the place I keep coming back to. The first time I was very small, travelling with my parents. Later I came back for the beaches. This time it was for the museum, just me and my mum, partly inspired by Agatha Christie and Death on the Nile, by that picture of Egypt as grand, mysterious and ancient that we both grew up with. Every time I leave, I tell myself that's it, I've seen enough. And every time, I end up coming back.",
     ],
     cities: ['Cairo', 'Alexandria', 'Luxor', 'Hurghada'],
     heroImage: '/Assets/eigypt.png',

@@ -1,11 +1,11 @@
 ---
 code: EGY
 intro:
-- 'TODO: A short editorial introduction to Egypt in your words.'
-impression:
-- 'TODO: Your personal impression of Egypt after the trip with your mum.'
+- >-
+  Egypt is the place I keep coming back to. The first time I was very small, travelling with my parents. Later I came back for the beaches. This time it was for the museum, just me and my mum, partly inspired by Agatha Christie and Death on the Nile, by that picture of Egypt as grand, mysterious and ancient that we both grew up with. Every time I leave, I tell myself that's it, I've seen enough. And every time, I end up coming back.
 whyGo:
-- 'TODO: What makes Egypt worth visiting, for you?'
+- >-
+  It makes sense once you're standing in front of the pyramids. This isn't a postcard. It's a piece of history you can actually touch. The Great Pyramid of Giza is the only one of the Seven Wonders of the Ancient World still standing. Every other wonder is gone, and this one is still here, 4,500 years later, close enough to look at over breakfast. Add the treasures of Tutankhamun, now shown together for the first time at the Grand Egyptian Museum, and you see why: ancient Egypt is on a scale nothing else matches. Everyone should see it at least once. I just can't seem to stop at once.
 glance:
   capital: Cairo
   language: Arabic (Egyptian Arabic)
