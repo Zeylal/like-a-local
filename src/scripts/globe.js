@@ -68,7 +68,8 @@ const world = Globe()(el)
     pin.className = p.crowded ? 'globe-pin globe-pin--crowded' : 'globe-pin';
     pin.dataset.i = p.i;
     pin.title = p.trip ? `${p.name} · ${p.trip}` : p.name;
-    pin.innerHTML = `<span class="globe-pin__emoji">${p.emoji}</span><span class="globe-pin__name">${p.name}</span>`;
+    // every place gets the same little map-pin, so the zoomed-in country reads cleanly
+    pin.innerHTML = `<span class="globe-pin__icon" aria-hidden="true"></span><span class="globe-pin__name">${p.name}</span>`;
     pin.addEventListener('click', (e) => { e.stopPropagation(); focusPlace(p.i); });
     return pin;
   });
@@ -203,7 +204,7 @@ function focusCountry(code, feature) {
   panelInfo.hidden = true;
   panelPlaces.hidden = false;
   panelPlaces.innerHTML = v.places.length
-    ? v.places.map((p, i) => `<li><button type="button" data-i="${i}">${p.emoji} ${p.name}</button></li>`).join('')
+    ? v.places.map((p, i) => `<li><button type="button" data-i="${i}"><span class="globe-panel__pin" aria-hidden="true"></span>${p.name}</button></li>`).join('')
     : '<li class="globe-panel__empty">No places pinned yet…</li>';
   panelLink.href = v.url;
   panelLink.textContent = `See more about ${v.name} ›`;
@@ -220,7 +221,7 @@ function focusPlace(i) {
   el.querySelectorAll('.globe-pin').forEach((pin) => pin.classList.toggle('is-active', pin.dataset.i === String(i)));
 
   backBtn.textContent = `‹ back to ${v.name}`;
-  panelTitle.textContent = `${p.emoji} ${p.cityName ?? p.name}`;
+  panelTitle.textContent = p.cityName ?? p.name;
   panelInfo.textContent =
     p.info || (p.trip ? `A stop on my "${p.trip}" trip.` : `On my ${v.name} list - notes coming soon.`);
   panelInfo.hidden = false;
