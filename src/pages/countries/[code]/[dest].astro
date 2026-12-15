@@ -393,7 +393,7 @@ const hero = d.hero ?? country?.heroImage;
             fillColor: p.t === 'tested' ? '#E8553D' : '#fff', fillOpacity: 1,
           })
             .addTo(map)
-            .bindPopup(`<a href="${p.a}" style="font-family:Quicksand,sans-serif;font-weight:700;color:#C94430">${p.n} ↓</a>`)
+            .bindPopup(`<a href="${p.a}" style="font-family:Inter,sans-serif;font-weight:700;color:#C94430">${p.n} ↓</a>`)
         );
         map.fitBounds(L.featureGroup(markers).getBounds().pad(0.2));
       </script>

@@ -168,7 +168,7 @@ const step = 360 / list.length;
 
 <style>
   .spin-head{text-align:center;max-width:640px;margin:10px auto 0;padding:0 20px}
-  .spin-kicker{font-family:'Quicksand',sans-serif;font-weight:700;color:var(--terra);letter-spacing:.04em}
+  .spin-kicker{font-family:var(--sans);font-weight:700;color:var(--terra);letter-spacing:.04em}
   .spin-head h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1.15;margin:6px 0 10px;color:var(--brown)}
   .spin-head p{color:var(--grey);line-height:1.6}
 
@@ -189,7 +189,7 @@ const step = 360 / list.length;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     color:var(--ink);background:rgba(255,255,255,.85);opacity:.92;transition:scale .3s ease, opacity .3s ease}
   .stamp img,.result__stamp img{width:24px;height:16px;object-fit:cover;border-radius:2px;filter:saturate(.85)}
-  .stamp b,.result__stamp b{font-family:'Quicksand',sans-serif;font-size:8.5px;font-weight:700;text-transform:uppercase;
+  .stamp b,.result__stamp b{font-family:var(--sans);font-size:8.5px;font-weight:700;text-transform:uppercase;
     letter-spacing:.04em;text-align:center;line-height:1.05;max-width:90%}
   .stamp small,.result__stamp small{font-size:7px;font-weight:700;letter-spacing:.2em;opacity:.8}
   .stamp--circle{border-radius:50%;border:2.5px solid var(--ink);box-shadow:inset 0 0 0 3px #fff, inset 0 0 0 4.5px var(--ink)}
@@ -213,7 +213,7 @@ const step = 360 / list.length;
   .cover__front{background:linear-gradient(135deg,#7A2E2A,#5B1F1E);color:#E9C87A;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:12px;box-shadow:inset 6px 0 0 rgba(0,0,0,.18), 0 14px 34px rgba(91,31,30,.35)}
   .cover__back{transform:rotateY(180deg);background:#F6EBDA;box-shadow:inset -6px 0 0 rgba(0,0,0,.06)}
-  .cover__top{font-family:'Quicksand',sans-serif;font-weight:700;font-size:9px;letter-spacing:.18em}
+  .cover__top{font-family:var(--sans);font-weight:700;font-size:9px;letter-spacing:.18em}
   .cover__emblem{width:78px;height:78px;border-radius:50%;border:2px solid #E9C87A;display:flex;align-items:center;justify-content:center}
   .cover__globe{width:54px;height:54px;border-radius:50%;border:2px solid #E9C87A;position:relative;
     background:
@@ -221,7 +221,7 @@ const step = 360 / list.length;
       linear-gradient(#E9C87A,#E9C87A) center/2px 100% no-repeat}
   .cover__globe::before,.cover__globe::after{content:'';position:absolute;inset:-2px 12px;border:2px solid #E9C87A;border-radius:50%}
   .cover__globe::after{inset:10px -2px}
-  .cover__title{font-family:'Quicksand',sans-serif;font-weight:700;font-size:18px;letter-spacing:.3em;margin-left:.3em}
+  .cover__title{font-family:var(--sans);font-weight:700;font-size:18px;letter-spacing:.3em;margin-left:.3em}
   .cover__sub{font-size:7px;letter-spacing:.2em;opacity:.8}
 
   /* what's revealed inside */
@@ -234,10 +234,10 @@ const step = 360 / list.length;
   .result__stamp img{width:30px;height:20px}
   .result__stamp b{font-size:10px}
   .result__kicker{font-size:.72rem;color:var(--grey)}
-  .result__name{font-family:'Quicksand',sans-serif;font-size:1.2rem;color:var(--brown);line-height:1.2}
+  .result__name{font-family:var(--sans);font-size:1.2rem;color:var(--brown);line-height:1.2}
   .result__when{font-size:.68rem;line-height:1.35;color:var(--espresso);margin:6px 0 8px;
     display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .result__link{font-family:'Quicksand',sans-serif;font-weight:700;font-size:.78rem;color:#fff;background:var(--terra);
+  .result__link{font-family:var(--sans);font-weight:700;font-size:.78rem;color:#fff;background:var(--terra);
     padding:5px 12px;border-radius:6px;text-decoration:none}
   .result__link:hover{background:var(--terra-dark)}
   @keyframes thud{0%{opacity:0;transform:rotate(-8deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:rotate(-8deg) scale(1)}}

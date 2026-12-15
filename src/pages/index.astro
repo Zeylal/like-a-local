@@ -47,7 +47,7 @@ const visited = Object.fromEntries(
 
   <section id="map">
     <header class="hero wrap">
-      <span class="hero__kicker">Travel like a local 🌍</span>
+      <span class="hero__kicker">A travel journal by Zeynep</span>
       <h1 class="hero__title">See the world the way the locals live it</h1>
       <p class="hero__sub">
         My travel journal, beyond the postcard spots: the food people actually eat, the neighborhoods they call
@@ -67,7 +67,7 @@ const visited = Object.fromEntries(
     <div class="wrap">
       <div class="country-count">
         <p class="country-count__num"><b>{seen}</b>/<span>{WORLD_COUNTRIES}</span></p>
-        <p class="country-count__label">countries and counting ✈</p>
+        <p class="country-count__label">countries and counting</p>
         <div class="country-count__bar" role="img" aria-label={`${seen} of ${WORLD_COUNTRIES} countries visited`}>
           <span style={`width:${((seen / WORLD_COUNTRIES) * 100).toFixed(1)}%`}></span>
         </div>
@@ -77,14 +77,14 @@ const visited = Object.fromEntries(
   </section>
 
   <div class="ticker" aria-hidden="true">
-    <span>✎ notes from the road ✦</span><span>✎ notes from the road ✦</span><span>✎ notes from the road ✦</span>
-    <span>✎ notes from the road ✦</span><span>✎ notes from the road ✦</span><span>✎ notes from the road ✦</span>
-    <span>✎ notes from the road ✦</span><span>✎ notes from the road ✦</span>
+    <span>Notes from the road</span><span>Notes from the road</span><span>Notes from the road</span>
+    <span>Notes from the road</span><span>Notes from the road</span><span>Notes from the road</span>
+    <span>Notes from the road</span><span>Notes from the road</span>
   </div>
 
   <section class="band-trips" id="trips">
     <div class="wrap">
-      <h2>Trips <span>📔</span></h2>
+      <div class="section-head"><span class="kicker">Notes from the road</span><h2>Trips</h2></div>
       <div class="cards">
 
         {trips.map((trip) => (

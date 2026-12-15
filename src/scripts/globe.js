@@ -74,7 +74,7 @@ const world = Globe()(el)
   });
 
 function pill(text) {
-  return `<div style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:.95rem;background:#fff;color:#6E4A3A;
+  return `<div style="font-family:Inter,sans-serif;font-weight:600;font-size:.85rem;background:#fff;color:#1C1A18;
             padding:5px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(31,95,146,.25)">${text}</div>`;
 }
 
