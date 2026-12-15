@@ -14,29 +14,11 @@ const visited = JSON.parse(document.getElementById('globe-data').textContent);
 let focused = null; // ADM0_A3 code of the country we're zoomed into
 let hovered = null;
 
-// Countries are see-through so the illustrated texture shows; the hovered /
-// selected one just gets a soft white glow.
-const capColor = (d) => {
-  const code = d.properties.ADM0_A3;
-  if (code === focused) return 'rgba(255,255,255,0.18)';
-  if (isVisited(code)) return d === hovered ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0)'; // been there: full vibrant colours
-  return 'rgba(238,234,226,0.62)'; // not yet: a pale paper wash so it looks faded
-};
-// One material per colour. polygonOffset nudges the tint towards the camera so
-// it doesn't fight the bumpy relief surface for depth (that caused flicker).
-const capMats = {};
-const capMaterial = (d) => {
-  const c = capColor(d);
-  if (!capMats[c]) {
-    const [r, g, b, a] = c.match(/[\d.]+/g).map(Number);
-    capMats[c] = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(r / 255, g / 255, b / 255), transparent: true, opacity: a,
-      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
-    });
-  }
-  return capMats[c];
-};
-const refreshColors = () => world.polygonCapMaterial((d) => capMaterial(d));
+// Country polygons are invisible: they only catch hover/click. The "not
+// visited yet" fading is painted into the globe surface itself (see
+// greyUnvisited) - a separate overlay layer flickered against the 3D relief.
+const capMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+const refreshColors = () => {};
 
 const isVisited = (code) => !!visited[code] || (code === 'CYN' && !!visited.CYP);
 
@@ -52,7 +34,7 @@ const world = Globe()(el)
   .atmosphereAltitude(0.18)
   .polygonsTransitionDuration(250)
   .polygonAltitude(0.004)
-  .polygonCapMaterial(capMaterial)
+  .polygonCapMaterial(() => capMaterial)
   .polygonSideColor(() => 'rgba(0,0,0,0)')
   // borders are one merged thick-line mesh (see addBorders); polygons only handle hover/click
   .polygonStrokeColor(() => false)
@@ -125,6 +107,7 @@ world
   .objectAltitude(0.012) // a little above sea level so the 3D relief doesn't swallow the bases
   .objectThreeObject((d) => {
     const obj = wrap(d.build(), (d.base ?? BASE) * d.size * zoomScale(2.5));
+    obj.traverse((o) => (o.renderOrder = 10)); // in front of the borders
     d.__obj = obj;
     return obj;
   })
@@ -298,15 +281,69 @@ fetch('https://cdn.jsdelivr.net/gh/vasturiano/globe.gl/example/datasets/ne_110m_
     const features = geo.features.filter((f) => f.properties.ADM0_A3 !== 'ATA');
     world.polygonsData(features);
     // every country outline (outer rings) as a thick line
-    const rings = features.flatMap((f) =>
-      f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((poly) => poly[0])
-    );
-    addBorders(rings);
+    const outerRings = (f) =>
+      f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((poly) => poly[0]);
+    const seen = features.filter((f) => isVisited(f.properties.ADM0_A3));
+    addBorders(features.flatMap(outerRings), { color: 0xf6f6f2, width: 1.5, order: 1 });
+    // visited countries get a dark green outline, drawn on top of the white one
+    addBorders(seen.flatMap(outerRings), { color: 0x1f5a35, width: 2.2, order: 2 });
+    greyUnvisited(geo.features.filter((f) => !isVisited(f.properties.ADM0_A3)).flatMap(outerRings));
   });
+
+// ---------------- "not visited yet" = a little greyer ----------------
+// A world-map mask (white = keep colour, black = unvisited land) is drawn on a
+// canvas in the same equirectangular layout as the globe texture, and the
+// globe's own shader mixes those pixels part-way to grey. No extra geometry,
+// so nothing can flicker.
+const GREY = 0.45; // 0 = full colour, 1 = fully grey
+function greyUnvisited(rings) {
+  const W = 4096, H = 2048;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#000';
+  for (const ring of rings) {
+    // unwrap longitudes so rings crossing the date line stay in one piece
+    let prev = ring[0][0];
+    const pts = ring.map(([lng, lat]) => {
+      while (lng - prev > 180) lng -= 360;
+      while (lng - prev < -180) lng += 360;
+      prev = lng;
+      return [((lng + 180) / 360) * W, ((90 - lat) / 180) * H];
+    });
+    for (const shift of [-W, 0, W]) {
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x + shift, y) : ctx.moveTo(x + shift, y)));
+      ctx.fill();
+    }
+  }
+  const mask = new THREE.CanvasTexture(cv);
+  const m = world.globeMaterial();
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.visitedMask = { value: mask };
+    shader.uniforms.greyAmount = { value: GREY };
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform sampler2D visitedMask;\nuniform float greyAmount;\nvoid main() {')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        #ifdef USE_MAP
+          float keep = texture2D(visitedMask, vMapUv).r;
+          float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          vec3 grey = mix(vec3(l), vec3(0.86, 0.85, 0.82), 0.25);
+          diffuseColor.rgb = mix(mix(diffuseColor.rgb, grey, greyAmount), diffuseColor.rgb, keep);
+        #endif`
+      );
+  };
+  m.customProgramCacheKey = () => 'grey-unvisited';
+  m.needsUpdate = true;
+}
 
 // Every country outline as ONE thick-line mesh (a single draw call instead of
 // one per country). linewidth is in screen pixels so borders read at any zoom.
-function addBorders(rings) {
+function addBorders(rings, { color, width, order }) {
   const pos = [];
   for (const ring of rings) {
     for (let i = 0; i < ring.length - 1; i++) {
@@ -316,12 +353,28 @@ function addBorders(rings) {
     }
   }
   const geo = new LineSegmentsGeometry().setPositions(pos);
-  const mat = new LineMaterial({
-    color: 0xffffff, linewidth: 1.5, transparent: true, opacity: 0.9,
-    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -16, // no flicker against the relief
-  });
+  // Borders skip the depth test so mountains in the relief can't hide bits of
+  // them (that read as flicker while the globe turns). A tiny shader tweak
+  // hides the segments on the far side of the globe instead.
+  const mat = new LineMaterial({ color, linewidth: width, depthTest: false, depthWrite: false });
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', 'varying float vFacing;\nvoid main() {')
+      .replace(
+        'vec4 start = modelViewMatrix * vec4( instanceStart, 1.0 );',
+        `vec4 start = modelViewMatrix * vec4( instanceStart, 1.0 );
+        vec3 globeCentre = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        vFacing = dot(normalize(start.xyz - globeCentre), normalize(-start.xyz));`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'varying float vFacing;\nvoid main() {\nif (vFacing < 0.0) discard;');
+  };
+  mat.customProgramCacheKey = () => 'globe-border';
   const lines = new LineSegments2(geo, mat);
   lines.raycast = () => {}; // let clicks fall through to the countries
+  // drawn after the globe (order 1-2) but before the 3D models (10), so
+  // landmarks still sit in front of the borders
+  lines.renderOrder = order;
   world.scene().add(lines);
 }
 
