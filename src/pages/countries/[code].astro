@@ -323,7 +323,7 @@ const cityLinks = [
         <div class="info-grid">
           {cul.specialities && (
             <div class="info-card"><span class="info-card__icon">🍽</span><h4>Local specialities</h4>
-              <ul>{cul.specialities.map((x) => <li><b><T v={x.name} /></b>{x.note && <> - <T v={x.note} /></>}</li>)}</ul></div>
+              <ul>{cul.specialities.map((x) => <li><b><T v={x.name} /></b>{x.note && <>: <T v={x.note} /></>}</li>)}</ul></div>
           )}
           {cul.particularities && <div class="info-card"><span class="info-card__icon">🧭</span><h4>Cultural particularities</h4><T tag="p" v={cul.particularities} /></div>}
           {cul.traditions && <div class="info-card"><span class="info-card__icon">🎉</span><h4>Traditions</h4><T tag="p" v={cul.traditions} /></div>}

@@ -81,13 +81,26 @@ gettingAround:
   checked: December 2026 (my trip)
 culture:
   specialities:
-  - name: Ful and ta'amiya
-    note: Fava-bean stew and Egyptian falafel (made with fava beans) - the classic breakfast.
+  - name: Ful & ta'amiya
+    note: fava-bean stew and Egyptian falafel, the classic breakfast.
+  - name: Koshari
+    note: rice, lentils, pasta, spicy tomato sauce and crispy onions. The national dish.
+  - name: Tahini
+    note: it comes with everything, and it's some of the best I've had.
   - name: Fresh fish in Alexandria
-    note: In Anfushi you usually pick your fish at the counter and say how you want it cooked; it comes with rice, mezze and tahini.
+    note: pick it at the counter in Anfushi.
   - name: Circassian chicken
-    note: Chicken in a walnut sauce - Abou El Sid in Zamalek is known for it.
-  crafts: Hand-painted Fayoum pottery, hand-bound leather notebooks, silver, Egyptian leather, spices and lanterns.
+    note: walnut-sauce chicken, best at Abou El Sid.
+  - name: Om ali
+    note: warm bread pudding with nuts and raisins.
+  - name: 🌶 Spices
+    note: excellent. Bring some home from Khan el-Khalili.
+  - name: 💧 Water
+    note: don't drink tap water, only bottled.
+  crafts: >-
+    Egyptian cotton (towels, sheets, pyjamas), perfume oils and little glass
+    perfume bottles, hand-painted Fayoum pottery, hand-bound leather notebooks,
+    silver, Egyptian leather, spices and lanterns.
 experience:
   surprised: 'TODO: what surprised you in Egypt?'
   loved: 'TODO: what did you love most?'
