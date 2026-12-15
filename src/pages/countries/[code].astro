@@ -41,16 +41,6 @@ const cf = cs?.features;
 const subtitle = story?.data.tagline ?? country.tags.filter((t) => t !== country.name).join(' · ');
 const introParas = cs?.intro ?? (country.intro.length ? country.intro : (trips[0]?.data.about ?? []).slice(0, 2));
 const cityCount = country.cities?.length ?? 0;
-const flight = country.travelTimeFromFrance?.match(/(\d+h\d*)/)?.[1];
-const stats = [
-  { v: String(cityCount), k: cityCount === 1 ? 'place on my list' : 'places on my list' },
-  { v: trips.length ? String(trips.length) : 'soon', k: trips.length === 1 ? 'trip written up' : 'trips written up' },
-  code === 'FRA'
-    ? { v: 'home', k: 'no flight needed' }
-    : flight
-      ? { v: flight, k: 'from Paris' }
-      : { v: String(places.length), k: 'pins on the map' },
-];
 
 // ---- photos floating around the map ----
 const photos = [
@@ -59,12 +49,28 @@ const photos = [
   ),
 ];
 const tripStops = places.filter((p) => !p.isCity).length;
+const heroPhoto = country.heroImage ?? photos[0];
+
+// left-hand list of places: the guide if there is one, else the trip that
+// covers it, else the map further down the page
+const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const destByName = new Map(destEntries.map((d) => [norm(d.data.name), d]));
+const cityLinks = [
+  ...(country.cities ?? []).map((name) => {
+    const d = destByName.get(norm(name));
+    const p = places.find((x) => norm(x.cityName ?? x.name) === norm(name) || norm(x.name).startsWith(norm(name)));
+    const guide = d ? `/countries/${code}/${d.id.split('/').pop()}/` : p?.guide;
+    return { name, guide: !!guide, href: guide ?? p?.url ?? '#on-the-map' };
+  }),
+  ...destEntries
+    .filter((d) => !(country.cities ?? []).some((c) => norm(c) === norm(d.data.name)))
+    .map((d) => ({ name: d.data.name, guide: true, href: `/countries/${code}/${d.id.split('/').pop()}/` })),
+];
 ---
 <BaseLayout title={`Visiting ${country.name} - The Local Stop`} bodyClass="trip country">
   <SiteNav />
   <div class="page">
     <a class="back" href="/#map">‹ back to the map</a>
-    <RecordPlayer code={code} name={country.name} iso2={countryFlags[code]?.iso2} />
 
     {draftList.length > 0 && (
       <details class="draft-list">
@@ -73,26 +79,31 @@ const tripStops = places.filter((p) => !p.isCity).length;
       </details>
     )}
 
-    <!-- About -->
-    <section class="c-section">
-      <h1 class="c-title">About {country.name} <span class="c-flag">{country.emoji}</span></h1>
-      <div class="c-about">
-        <div class="c-about__text">
-          {subtitle && <h3 class="c-subtitle">{subtitle}</h3>}
-          {introParas.map((p) => <T tag="p" v={p} />)}
-          {cs?.impression && <><h4 class="c-mini">My impression</h4>{cs.impression.map((p) => <T tag="p" v={p} />)}</>}
-          {cs?.whyGo && <><h4 class="c-mini">Why go</h4>{cs.whyGo.map((p) => <T tag="p" v={p} />)}</>}
-        </div>
-        <div class="c-about__media">
-          {country.heroImage && <img class="c-about__photo" src={country.heroImage} alt={country.name} />}
-          <div class="stat-row">
-            {stats.map((s, i) => (
-              <div class={`stat stat--${i % 2 ? 'pink' : 'sand'}`}>
-                <b>{s.v}</b><span>{s.k}</span>
-              </div>
+    <!-- Opening: one big photo, the country's name on it, the introduction underneath -->
+    <section class="c-hero">
+      {heroPhoto && <img class="c-hero__img" src={heroPhoto} alt={country.name} />}
+      <div class="c-hero__caption">
+        {subtitle && <span class="c-hero__kicker">{subtitle}</span>}
+        <h1 class="c-hero__title">{country.name} <span class="c-flag">{country.emoji}</span></h1>
+      </div>
+      <RecordPlayer code={code} name={country.name} iso2={countryFlags[code]?.iso2} />
+    </section>
+
+    <section class="c-intro">
+      {cityLinks.length > 0 && (
+        <aside class="c-cities" aria-label={`Places in ${country.name}`}>
+          <span class="c-cities__title">Places</span>
+          <ul>
+            {cityLinks.map((c) => (
+              <li><a href={c.href}><span class="globe-panel__pin" aria-hidden="true"></span>{c.name}{c.guide && <small>guide</small>}</a></li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </aside>
+      )}
+      <div class="c-intro__text">
+        {introParas.map((p) => <T tag="p" v={p} />)}
+        {cs?.impression && <><h4 class="c-mini">My impression</h4>{cs.impression.map((p) => <T tag="p" v={p} />)}</>}
+        {cs?.whyGo && <><h4 class="c-mini">Why go</h4>{cs.whyGo.map((p) => <T tag="p" v={p} />)}</>}
       </div>
     </section>
 
@@ -137,7 +148,7 @@ const tripStops = places.filter((p) => !p.isCity).length;
     )}
 
     <!-- Map / route -->
-    <section class="c-panel">
+    <section class="c-panel" id="on-the-map">
       <div class="c-panel__text">
         <h2 class="c-panel__title">On the map</h2>
         <h3 class="c-subtitle">Every place on my {country.name} list</h3>
